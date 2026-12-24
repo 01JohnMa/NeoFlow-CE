@@ -1,0 +1,124 @@
+{
+  "name": "合同基本信息（示例）",
+  "code": "CONTRACT_BASIC_INFO",
+  "description": "通用合同字段契约示例；仅文档有依据的字段返回。",
+  "type": "extract",
+  "definition": {
+    "ui": {
+      "/properties/contract_no": {
+        "label": "合同编号",
+        "order": 1
+      },
+      "/properties/title": {
+        "label": "合同名称",
+        "order": 2
+      },
+      "/properties/party_a": {
+        "label": "甲方",
+        "order": 3
+      },
+      "/properties/party_b": {
+        "label": "乙方",
+        "order": 4
+      },
+      "/properties/sign_date": {
+        "label": "签订日期",
+        "order": 5
+      },
+      "/properties/effective_date": {
+        "label": "生效日期",
+        "order": 6
+      },
+      "/properties/end_date": {
+        "label": "终止日期",
+        "order": 7
+      },
+      "/properties/currency": {
+        "label": "币种",
+        "order": 8
+      },
+      "/properties/total_amount": {
+        "label": "合同金额",
+        "order": 9
+      },
+      "/properties/payment_terms": {
+        "label": "付款条款",
+        "order": 10
+      },
+      "/properties/governing_law": {
+        "label": "适用法律",
+        "order": 11
+      },
+      "/properties/auto_renew": {
+        "label": "自动续期",
+        "order": 12
+      }
+    },
+    "target": "per_doc",
+    "data_schema": {
+      "type": "object",
+      "properties": {
+        "contract_no": {
+          "type": "string",
+          "description": "合同编号"
+        },
+        "title": {
+          "type": "string",
+          "description": "合同名称"
+        },
+        "party_a": {
+          "type": "string",
+          "description": "甲方名称"
+        },
+        "party_b": {
+          "type": "string",
+          "description": "乙方名称"
+        },
+        "sign_date": {
+          "type": "string",
+          "format": "date",
+          "description": "签订日期"
+        },
+        "effective_date": {
+          "type": "string",
+          "format": "date",
+          "description": "生效日期"
+        },
+        "end_date": {
+          "type": "string",
+          "format": "date",
+          "description": "终止日期"
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "CNY",
+            "USD",
+            "EUR"
+          ],
+          "description": "币种；仅文档明确出现时填写。"
+        },
+        "total_amount": {
+          "type": "number",
+          "description": "合同总金额"
+        },
+        "payment_terms": {
+          "type": "string",
+          "description": "付款条款，摘录原文要点。"
+        },
+        "governing_law": {
+          "type": "string",
+          "description": "适用法律与争议解决方式"
+        },
+        "auto_renew": {
+          "type": "boolean",
+          "description": "是否约定自动续期；原文无相关约定时不填。"
+        }
+      },
+      "description": "只依据合同文档提取字段；文档没有明确表述的字段不要填写，不要从上下文推断。",
+      "additionalProperties": false
+    },
+    "root_instruction": "只依据合同文档提取字段；文档没有明确表述的字段不要填写，不要从上下文推断。",
+    "extraction_strategy": "full_document"
+  }
+}

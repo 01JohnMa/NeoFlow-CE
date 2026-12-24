@@ -1,0 +1,21 @@
+{
+  "name": "文档质控",
+  "description": "报告、制度、方案发出前的检查：前后是否一致、数字是否对得上、有没有漏项",
+  "rules": {
+    "checks": [
+      {"name": "版本信息一致", "severity": "high", "requirement": "文件名称、编号、版本号和日期在封面、页眉页脚和正文里写法一致。"},
+      {"name": "页码连续", "severity": "medium", "requirement": "印在页面上的页码从头到尾连续，没有缺页、重页；写了总页数的，和实际页数相符。没有印页码时不适用。"},
+      {"name": "章节编号连续", "severity": "medium", "requirement": "章节、表和图的编号依次递增，没有跳号或重复。"},
+      {"name": "引用都能找到", "severity": "medium", "requirement": "正文引用的章节、表、图和附录在文件里都存在。"},
+      {"name": "数字前后一致", "severity": "high", "requirement": "同一个数据（数量、比例、金额、结论）在摘要、正文、表格和结论里是同一个数。"},
+      {"name": "合计和比例算得对", "severity": "high", "requirement": "表格里的合计等于各项之和，百分比等于对应的两个数相除（按原文的小数位四舍五入）。每张表都要核算。"},
+      {"name": "名称前后一致", "severity": "medium", "requirement": "同一个单位、人员、产品、项目在全文里用同一个名称；缩写第一次出现时写了全称。"},
+      {"name": "日期先后合理", "severity": "medium", "requirement": "编制日期不晚于审核日期，审核日期不晚于批准日期；正文里事件的先后和日期相符。"},
+      {"name": "没有占位和批注残留", "severity": "high", "requirement": "没有“XX”“待补充”“TBD”“此处填写”一类占位文字，也没有留下修改说明或批注。"},
+      {"name": "签字栏完整", "severity": "medium", "requirement": "要求编制、审核、批准签字的，姓名和日期都填了。没有签字栏时不适用。"},
+      {"name": "错别字和病句", "severity": "low", "requirement": "没有错别字、漏字、多字和读不通的句子。每发现一处写一条，给出改法。"}
+    ],
+    "instructions": null,
+    "document_labels": []
+  }
+}

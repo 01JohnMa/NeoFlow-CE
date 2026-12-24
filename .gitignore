@@ -1,0 +1,95 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+!web/src/lib/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# 虚拟环境
+venv/
+ENV/
+env/
+.venv/
+.venv-validation/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.cursor/
+# 环境变量
+.env
+.env.local
+.env.production
+.env.prod
+
+# 日志
+logs/
+*.log
+
+# 上传文件
+uploads/
+temp/
+
+# Supabase数据卷
+supabase/volumes/
+
+# 模型文件 (大文件，按需添加)
+model/
+
+# 测试
+pytest.ini
+.pytest_cache/
+.coverage
+htmlcov/
+
+# 计划文件
+.cursor/plans/
+docs/plans/
+
+# SVN 工作副本（与 Git 共存时勿提交）
+.svn/
+
+# 其他
+.DS_Store
+Thumbs.db
+*.bak
+
+supabase/docker-compose.yml
+CLAUDE.md
+
+# ZCode session artifacts（agents/ 例外入库，是可复跑的项目代理）
+.zcode/*
+!.zcode/agents/
+.zcodeignore
+
+# agent 技能只留本机，不入库；.claude/skills 是指向它的符号链接（中台发版也拒收含链接的源码包）
+.agents/skills/
+.claude/skills
+
+# 本地工具产物（不入库）
+.archify/
+.mimosa/
+.scratch/
+.video_agent/
+
+# 长文档压测语料，scripts/build_padded_corpus.py 从 FOT 生成；200 页那份已入库
+benchmarks/prj_basic_info_drug_registration/corpus/*_padded_*.pdf

@@ -1,0 +1,23 @@
+# Runtime dependencies installed in the API image.
+# Development packages remain in requirements.dev.txt.
+fastapi==0.141.1
+uvicorn[standard]==0.53.0
+python-multipart==0.0.32
+pypdfium2==4.30.0
+pypdf>=5.1,<7
+python-docx>=1.2,<2
+Pillow==11.3.0
+pydantic==2.13.5
+pydantic-settings==2.15.0
+email-validator==2.2.0
+jsonschema==4.26.0
+PyJWT==2.10.1
+supabase==2.11.0
+postgrest==0.19.3
+openai>=2.45,<4
+cryptography==50.0.1
+aiofiles==23.2.1
+httpx>=0.27.0
+python-dotenv==1.0.0
+tenacity==8.2.3
+loguru==0.7.2

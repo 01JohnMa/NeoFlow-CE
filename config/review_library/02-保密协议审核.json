@@ -1,0 +1,23 @@
+{
+  "name": "保密协议审核",
+  "description": "签保密协议前检查：保密范围、例外、期限、返还和违约责任",
+  "rules": {
+    "checks": [
+      {"name": "双方名称和住所", "severity": "high", "requirement": "写明各方的完整名称和住所，全文写法一致。"},
+      {"name": "单方还是双方保密", "severity": "high", "requirement": "写明谁是披露方、谁是接收方；双方都会披露信息的，保密义务对双方都有约束。"},
+      {"name": "保密信息的范围", "severity": "high", "requirement": "写明哪些信息要保密、口头披露的怎么认定，范围能够确定。"},
+      {"name": "例外情形", "severity": "medium", "requirement": "列出不算保密信息的情形：已经公开的、接收方原本就掌握的、从第三方合法取得的、独立开发的。"},
+      {"name": "使用目的", "severity": "high", "requirement": "接收方只能为约定的目的使用保密信息。"},
+      {"name": "可以告诉谁", "severity": "medium", "requirement": "写明可以向哪些人披露（如确有需要的员工、顾问），并要求他们承担同样的保密义务。"},
+      {"name": "依法披露", "severity": "medium", "requirement": "法律或主管机关要求披露时，接收方应当先通知披露方，并只披露必须披露的部分。"},
+      {"name": "保密期限", "severity": "high", "requirement": "写明保密义务的起止时间，以及协议终止后还要保密多久。"},
+      {"name": "返还和销毁", "severity": "medium", "requirement": "写明合作结束或披露方要求时，返还或销毁保密信息和副本，并写明期限。"},
+      {"name": "知识产权", "severity": "medium", "requirement": "写明披露信息不等于授予专利、商标、著作权等权利。"},
+      {"name": "违约责任", "severity": "high", "requirement": "写明违反保密义务的责任，违约金或赔偿有具体的计算方法。"},
+      {"name": "争议解决", "severity": "high", "requirement": "写明争议怎么解决。选仲裁的，写明具体的仲裁机构；选诉讼的，写明由哪里的法院管辖。不能同时约定仲裁和诉讼。"},
+      {"name": "没有漏填的内容", "severity": "medium", "requirement": "没有该填未填的空格、没选的选项，也没有“XX”“待定”一类占位文字。签署栏里等待签字、盖章和填日期的空白不算。"}
+    ],
+    "instructions": null,
+    "document_labels": []
+  }
+}

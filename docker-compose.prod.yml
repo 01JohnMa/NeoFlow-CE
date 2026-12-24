@@ -1,0 +1,103 @@
+version: "3.8"
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: Dockerfile.api
+      args:
+        # 发行档(ADR-0014):enterprise=公司网关 SDK / open=开放模型直连;NEOFLOW_FLAVOR 可覆盖
+        FLAVOR: ${NEOFLOW_FLAVOR:-open}
+        # 空值 = Debian / pypi.org 官方源；国内可在 .env 设 APT_MIRROR / PIP_INDEX_URL
+        APT_MIRROR: ${APT_MIRROR:-}
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-}
+    container_name: neoflow-api
+    env_file:
+      - ../.env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8080
+      SUPABASE_URL: http://rest:3000
+      SUPABASE_ANON_KEY: ${ANON_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+      UPLOAD_FOLDER: /app/uploads
+      LOG_FILE: /app/logs/app.log
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ../uploads:/app/uploads
+      - ../logs:/app/logs
+    depends_on:
+      - rest
+    expose:
+      - "8080"
+    restart: unless-stopped
+    networks:
+      - supabase-network
+
+  api-worker:
+    build:
+      context: ..
+      dockerfile: Dockerfile.api
+      args:
+        FLAVOR: ${NEOFLOW_FLAVOR:-open}
+        APT_MIRROR: ${APT_MIRROR:-}
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-}
+    container_name: neoflow-api-worker
+    env_file:
+      - ../.env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8080
+      SUPABASE_URL: http://rest:3000
+      SUPABASE_ANON_KEY: ${ANON_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+      UPLOAD_FOLDER: /app/uploads
+      LOG_FILE: /app/logs/worker.log
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command: ["python", "-m", "workers.document_worker"]
+    volumes:
+      - ../uploads:/app/uploads
+      - ../logs:/app/logs
+    depends_on:
+      - rest
+    restart: unless-stopped
+    networks:
+      - supabase-network
+
+  web:
+    build:
+      context: ..
+      dockerfile: web/Dockerfile
+      args:
+        VITE_API_URL: /api
+        VITE_SUPABASE_URL: /supabase
+        VITE_SUPABASE_ANON_KEY: ${ANON_KEY}
+        NPM_REGISTRY: ${NPM_REGISTRY:-}
+    container_name: neoflow-web
+    expose:
+      - "80"
+    restart: unless-stopped
+    networks:
+      - supabase-network
+
+  ingress:
+    image: nginx:1.25-alpine
+    container_name: neoflow-ingress
+    volumes:
+      - ../deploy/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - web
+      - api
+      - auth
+      - rest
+    ports:
+      - "127.0.0.1:${INGRESS_HTTP_PORT:-8099}:80"
+    restart: unless-stopped
+    networks:
+      - supabase-network
+
+networks:
+  supabase-network:
+    driver: bridge

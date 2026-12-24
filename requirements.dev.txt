@@ -1,0 +1,4 @@
+# 社区候选的开发依赖。不安装公司模型 SDK。
+-r requirements.runtime.txt
+pytest==7.4.4
+pytest-asyncio==0.23.3

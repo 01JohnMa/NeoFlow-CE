@@ -1,0 +1,153 @@
+{
+  "version": "caller-contract-v1",
+  "fields": [
+    {
+      "key": "project_owner",
+      "label": "project_owner",
+      "type": "string"
+    },
+    {
+      "key": "project_owner_phone",
+      "label": "project_owner_phone",
+      "type": "string"
+    },
+    {
+      "key": "project_owner_email",
+      "label": "project_owner_email",
+      "type": "string"
+    },
+    {
+      "key": "planned_start_date",
+      "label": "planned_start_date",
+      "type": "string"
+    },
+    {
+      "key": "planned_end_date",
+      "label": "planned_end_date",
+      "type": "string"
+    },
+    {
+      "key": "registration_no",
+      "label": "registration_no",
+      "type": "string"
+    },
+    {
+      "key": "registration_date",
+      "label": "registration_date",
+      "type": "string"
+    },
+    {
+      "key": "protocol_version",
+      "label": "protocol_version",
+      "type": "string"
+    },
+    {
+      "key": "sample_size",
+      "label": "sample_size",
+      "type": "string"
+    },
+    {
+      "key": "study_design",
+      "label": "study_design",
+      "type": "string"
+    },
+    {
+      "key": "study_group",
+      "label": "study_group",
+      "type": "string"
+    },
+    {
+      "key": "project_scope",
+      "label": "project_scope",
+      "type": "string"
+    },
+    {
+      "key": "insurance_flag",
+      "label": "insurance_flag",
+      "type": "string"
+    }
+  ],
+  "definition": {
+    "target": "per_doc",
+    "data_schema": {
+      "type": "object",
+      "description": "仅依据所提交文档抽取指定字段；无依据时返回 null，不推断未提供的业务约定。忠实保留原文数字与单位含义，以及否定、条件和例外；文本字段不要擅自概括删减。遵循字段结构，number 字段只输出数值，不把单位附加到数值中；字段名不明确时不得编造含义。",
+      "properties": {
+        "project_owner": {
+          "type": "string",
+          "description": "project_owner"
+        },
+        "project_owner_phone": {
+          "type": "string",
+          "description": "project_owner_phone"
+        },
+        "project_owner_email": {
+          "type": "string",
+          "description": "project_owner_email"
+        },
+        "planned_start_date": {
+          "type": "string",
+          "description": "planned_start_date"
+        },
+        "planned_end_date": {
+          "type": "string",
+          "description": "planned_end_date"
+        },
+        "registration_no": {
+          "type": "string",
+          "description": "registration_no"
+        },
+        "registration_date": {
+          "type": "string",
+          "description": "registration_date"
+        },
+        "protocol_version": {
+          "type": "string",
+          "description": "protocol_version"
+        },
+        "sample_size": {
+          "type": "string",
+          "description": "sample_size"
+        },
+        "study_design": {
+          "type": "string",
+          "description": "study_design"
+        },
+        "study_group": {
+          "type": "string",
+          "description": "study_group"
+        },
+        "project_scope": {
+          "type": "string",
+          "description": "project_scope"
+        },
+        "insurance_flag": {
+          "type": "string",
+          "description": "insurance_flag"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "root_instruction": "仅依据所提交文档抽取指定字段；无依据时返回 null，不推断未提供的业务约定。忠实保留原文数字与单位含义，以及否定、条件和例外；文本字段不要擅自概括删减。遵循字段结构，number 字段只输出数值，不把单位附加到数值中；字段名不明确时不得编造含义。",
+  "root_instruction_version": "caller-root-v1",
+  "root_instruction_sha256": "afec3af6cfa4fe14697cfe0392805d88b5e277d84c44809bf24523be7aee3710",
+  "caller_contract_hash": "ebd41c8c72cf37fd1675185e86f154c3fff446d46e3d2041218f87e1a75399ac",
+  "declared_document_kind": "unknown",
+  "trusted_document_kind": "unknown",
+  "description_status": {
+    "project_owner": "pending",
+    "project_owner_phone": "pending",
+    "project_owner_email": "pending",
+    "planned_start_date": "pending",
+    "planned_end_date": "pending",
+    "registration_no": "pending",
+    "registration_date": "pending",
+    "protocol_version": "pending",
+    "sample_size": "pending",
+    "study_design": "pending",
+    "study_group": "pending",
+    "project_scope": "pending",
+    "insurance_flag": "pending"
+  }
+}

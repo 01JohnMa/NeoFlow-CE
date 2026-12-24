@@ -1,0 +1,125 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+[data-theme='light'] {
+  /* 中性色带一点标志里的墨蓝和绿，不用纯灰 */
+  --nf-bg-primary: 255 255 255;
+  --nf-bg-secondary: 244 247 245;
+  --nf-bg-tertiary: 234 239 236;
+  --nf-bg-card: 255 255 255;
+  --nf-bg-hover: 238 243 240;
+  --nf-text-primary: 27 42 54;
+  --nf-text-secondary: 74 91 104;
+  --nf-text-muted: 98 113 125;
+  --nf-border-default: 220 228 223;
+  /* 控件边框要看得出是能点的，比分隔线深 */
+  --nf-border-strong: 178 190 183;
+  /* 品牌绿：文字和底色分开给，深色主题里文字要变亮、按钮底色不变 */
+  --nf-accent-text: 24 98 50;
+  --nf-accent-soft: 237 246 240;
+  /* 标志：深底上提亮，保证看得清 */
+  --nf-brand: 31 122 61;
+  /* 荧光笔：只用来标原文依据，左侧原文和右侧字段同色 */
+  --nf-evidence: 255 236 150;
+  --nf-evidence-strong: 202 138 4;
+  --nf-error-text: 180 40 32;
+  --nf-warning-text: 146 84 0;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --nf-bg-primary: 19 27 32;
+  --nf-bg-secondary: 14 20 24;
+  --nf-bg-tertiary: 30 41 48;
+  --nf-bg-card: 24 34 40;
+  --nf-bg-hover: 34 47 55;
+  --nf-text-primary: 232 238 240;
+  --nf-text-secondary: 185 198 204;
+  --nf-text-muted: 146 162 170;
+  --nf-border-default: 42 57 65;
+  --nf-border-strong: 76 95 105;
+  --nf-accent-text: 130 200 148;
+  --nf-accent-soft: 24 52 38;
+  --nf-brand: 79 174 99;
+  --nf-evidence: 82 66 14;
+  --nf-evidence-strong: 234 179 8;
+  --nf-error-text: 248 140 130;
+  --nf-warning-text: 240 180 90;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  @apply font-sans;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  @apply min-h-screen bg-bg-primary text-sm text-text-primary;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-border-default rounded;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-text-muted;
+}
+
+::selection {
+  background: rgb(var(--nf-accent-text) / 0.2);
+}
+
+:focus-visible {
+  @apply outline-2 outline-primary-600 outline-offset-2;
+}
+
+input, textarea, select, button {
+  font-family: inherit;
+}
+
+input::placeholder, textarea::placeholder {
+  @apply text-text-muted;
+}
+
+button {
+  cursor: pointer;
+}
+
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type='number'] {
+  -moz-appearance: textfield;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

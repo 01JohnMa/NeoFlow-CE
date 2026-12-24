@@ -1,0 +1,144 @@
+{
+  "name": "发票基本信息（示例）",
+  "code": "INVOICE_BASIC_INFO",
+  "description": "通用发票字段契约示例；仅文档有依据的字段返回。",
+  "type": "extract",
+  "definition": {
+    "ui": {
+      "/properties/invoice_no": {
+        "label": "发票号码",
+        "order": 1
+      },
+      "/properties/invoice_code": {
+        "label": "发票代码",
+        "order": 2
+      },
+      "/properties/issue_date": {
+        "label": "开票日期",
+        "order": 3
+      },
+      "/properties/seller_name": {
+        "label": "销售方名称",
+        "order": 4
+      },
+      "/properties/seller_tax_id": {
+        "label": "销售方税号",
+        "order": 5
+      },
+      "/properties/buyer_name": {
+        "label": "购买方名称",
+        "order": 6
+      },
+      "/properties/buyer_tax_id": {
+        "label": "购买方税号",
+        "order": 7
+      },
+      "/properties/currency": {
+        "label": "币种",
+        "order": 8
+      },
+      "/properties/amount_without_tax": {
+        "label": "不含税金额",
+        "order": 9
+      },
+      "/properties/tax_amount": {
+        "label": "税额",
+        "order": 10
+      },
+      "/properties/total_amount": {
+        "label": "价税合计",
+        "order": 11
+      },
+      "/properties/line_items": {
+        "label": "明细行",
+        "order": 12
+      }
+    },
+    "target": "per_doc",
+    "data_schema": {
+      "type": "object",
+      "properties": {
+        "invoice_no": {
+          "type": "string",
+          "description": "发票号码"
+        },
+        "invoice_code": {
+          "type": "string",
+          "description": "发票代码"
+        },
+        "issue_date": {
+          "type": "string",
+          "format": "date",
+          "description": "开票日期；原文只有年-月时按该月1日归一。"
+        },
+        "seller_name": {
+          "type": "string",
+          "description": "销售方名称"
+        },
+        "seller_tax_id": {
+          "type": "string",
+          "description": "销售方纳税人识别号"
+        },
+        "buyer_name": {
+          "type": "string",
+          "description": "购买方名称"
+        },
+        "buyer_tax_id": {
+          "type": "string",
+          "description": "购买方纳税人识别号"
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "CNY",
+            "USD",
+            "EUR"
+          ],
+          "description": "币种；仅文档明确出现时填写。"
+        },
+        "amount_without_tax": {
+          "type": "number",
+          "description": "不含税金额"
+        },
+        "tax_amount": {
+          "type": "number",
+          "description": "税额"
+        },
+        "total_amount": {
+          "type": "number",
+          "description": "价税合计"
+        },
+        "line_items": {
+          "type": "array",
+          "description": "发票明细行",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "商品或服务名称"
+              },
+              "quantity": {
+                "type": "number",
+                "description": "数量"
+              },
+              "unit_price": {
+                "type": "number",
+                "description": "单价"
+              },
+              "amount": {
+                "type": "number",
+                "description": "金额"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "description": "只依据发票文档提取字段；文档没有明确表述的字段不要填写，不要推算金额。",
+      "additionalProperties": false
+    },
+    "root_instruction": "只依据发票文档提取字段；文档没有明确表述的字段不要填写，不要推算金额。",
+    "extraction_strategy": "full_document"
+  }
+}

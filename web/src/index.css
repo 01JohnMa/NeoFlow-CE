@@ -1,0 +1,13 @@
+@import './components/ui/base.css';
+
+/* 原件上的荧光笔：正片叠底，盖住的字仍是黑的。原件图始终是白底，深浅主题用同一个颜色。 */
+.nf-mark {
+  background: #ffe15c;
+  mix-blend-mode: multiply;
+  outline: 3px solid #ffe15c;
+  border-radius: 2px;
+}
+
+.nf-mono {
+  @apply font-mono;
+}

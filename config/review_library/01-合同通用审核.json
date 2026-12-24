@@ -1,0 +1,28 @@
+{
+  "name": "合同通用审核",
+  "description": "买卖、服务、委托等合同签署前的检查：要素齐不齐、金额对不对、条款有没有效",
+  "rules": {
+    "checks": [
+      {"name": "双方名称和住所", "severity": "high", "requirement": "写明合同各方的完整名称和住所（民法典第四百七十条）；同一方的名称在首部、正文和签署处写法一致。"},
+      {"name": "标的、规格和数量", "severity": "high", "requirement": "写明标的的名称、规格或服务内容、数量和计量单位，能据此确定要交付什么。"},
+      {"name": "质量标准", "severity": "medium", "requirement": "写明质量要求、技术指标或执行的标准。"},
+      {"name": "金额计算", "severity": "high", "requirement": "有明细时，每一行的数量乘单价等于该行金额，各行金额加起来等于合计；同一金额在各处写法一致。每一行都要核算。"},
+      {"name": "大小写金额一致", "severity": "high", "requirement": "同一笔款项的大写金额和小写金额相等。没有大写金额时不适用。"},
+      {"name": "付款安排", "severity": "high", "requirement": "写明付款时间或条件、每期比例或金额；分期付款时各期相加等于合同总价。"},
+      {"name": "定金比例", "severity": "high", "requirement": "约定了定金的，定金不超过合同总价的 20%（民法典第五百八十六条）。没有约定定金时不适用。"},
+      {"name": "履行期限、地点和方式", "severity": "high", "requirement": "写明交货或提供服务的期限、地点和方式。"},
+      {"name": "日期先后", "severity": "medium", "requirement": "签订日期不晚于开始履行、交货、付款和到期的日期；有起止日期时，开始不晚于结束。"},
+      {"name": "验收", "severity": "medium", "requirement": "写明验收的标准、期限，以及验收不合格怎么处理。"},
+      {"name": "双方的违约责任", "severity": "high", "requirement": "合同各方都有对应的违约责任，违约金或赔偿写明计算方法，不能只约束其中一方。"},
+      {"name": "免责条款", "severity": "high", "requirement": "没有免除“造成对方人身损害”或“因故意、重大过失造成对方财产损失”的责任；这两种免责无效（民法典第五百零六条）。合同里没有免责条款时算符合。"},
+      {"name": "争议解决", "severity": "high", "requirement": "写明争议怎么解决。选仲裁的，写明具体的仲裁机构（仲裁法第二十七条、第二十九条）；选诉讼的，写明由哪里的法院管辖。不能同时约定仲裁和诉讼。"},
+      {"name": "解除和变更", "severity": "medium", "requirement": "写明什么情况下可以解除合同，以及变更合同要用书面形式。"},
+      {"name": "发票", "severity": "medium", "requirement": "写明发票的种类、税率和开具时间。"},
+      {"name": "没有漏填的内容", "severity": "medium", "requirement": "没有该填未填的空格、没选的选项，也没有“XX”“待定”“另行填写”一类占位文字。签署栏里等待签字、盖章和填日期的空白不算。"},
+      {"name": "引用的附件和条款存在", "severity": "low", "requirement": "正文提到的附件、条款编号在文件里都找得到，编号没有跳号或重复。"},
+      {"name": "签署栏", "severity": "medium", "requirement": "有合同各方盖章、代表签字和签订日期的位置。"}
+    ],
+    "instructions": null,
+    "document_labels": []
+  }
+}

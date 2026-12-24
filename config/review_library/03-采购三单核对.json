@@ -1,0 +1,20 @@
+{
+  "name": "采购三单核对",
+  "description": "付款前拿采购订单、收货单和发票互相核对，找出数量、单价和金额对不上的地方",
+  "rules": {
+    "checks": [
+      {"name": "供应商一致", "severity": "high", "requirement": "三份单据上的供应商（销售方）是同一家，名称和税号一致。"},
+      {"name": "购买方信息正确", "severity": "high", "requirement": "发票的购买方名称、税号和采购订单上的一致。"},
+      {"name": "订单号对得上", "severity": "medium", "requirement": "收货单和发票上写的采购订单号，与采购订单的编号相同。"},
+      {"name": "品名和规格一致", "severity": "high", "requirement": "发票和收货单上的每一项货物，在采购订单里都有，品名和规格相符。"},
+      {"name": "开票数量不超过实收", "severity": "high", "requirement": "逐项核对：发票数量不超过收货单上的合格收货数量。"},
+      {"name": "收货数量不超过订购", "severity": "medium", "requirement": "逐项核对：收货数量不超过采购订单的订购数量。"},
+      {"name": "单价一致", "severity": "high", "requirement": "逐项核对：发票单价和采购订单单价相同（注意两边是否都含税或都不含税）。"},
+      {"name": "发票金额计算", "severity": "high", "requirement": "发票每一行的数量乘单价等于金额，各行金额加起来等于合计，合计加税额等于价税合计。每一行都要核算。"},
+      {"name": "税率一致", "severity": "medium", "requirement": "发票税率和采购订单约定的税率相同，税额等于金额乘税率。"},
+      {"name": "日期先后", "severity": "low", "requirement": "收货日期不早于订单日期，开票日期不早于订单日期。"}
+    ],
+    "instructions": null,
+    "document_labels": ["采购订单", "收货单", "发票"]
+  }
+}

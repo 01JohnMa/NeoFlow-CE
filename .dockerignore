@@ -1,0 +1,18 @@
+.git
+.gitignore
+.cursor
+.shared
+supabase/volumes
+supabase/volumes/**
+web/node_modules
+web/dist
+web/.vite
+.venv-validation
+__pycache__
+**/__pycache__
+**/*.pyc
+uploads
+logs
+# 密钥绝不进镜像：compose 在运行时经 env_file 注入（曾实测 .env 被烤进镜像层）
+.env
+.env.*

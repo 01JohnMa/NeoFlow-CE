@@ -1,0 +1,1 @@
+Sanitized replay fixtures transcribed from parent-provided real synthetic task API outputs (2026-11-02). txt and ocr retain observed text, bbox, page geometry and parse mode; nonessential synthetic PDF metadata omitted. No service credentials or business documents. Additional variants in tests are explicitly constructed negative fixtures.

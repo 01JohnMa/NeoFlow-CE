@@ -1,0 +1,302 @@
+{
+  "catalog_id": "clinical.conservative",
+  "version": "1-draft",
+  "status": "business_meaning_confirmed_pending_quality",
+  "business_confirmation": {
+    "source_message": "Sentinel_4a5ec6662f108191aa96e8d0b0b6019a",
+    "confirmed_at": "2026-11-01T05:27:00Z",
+    "scope": "six_user_visible_summaries_only",
+    "selected_option": "A",
+    "summaries": {
+      "responsible_person": "只取明确标为项目负责人的人，电话和邮箱必须属于同一人，不拿其他联系人补。",
+      "planned_date_precision": "不把只有年月的日期自动补成月初/月末；当前字段要求完整日期，不足就留空。",
+      "registry_identity": "取唯一明确的临床登记号及同一记录的首次登记日期，多条不自行挑选。",
+      "protocol_version_normalization": "保留原文，不擅自统一成V1.0，也不把修订号当版本号。",
+      "study_scope_and_detail": "取整项研究的计划信息；分组保留原文明示的比例、人数和给药细节，不擅自删减。",
+      "enum_evidence": "只按直接明确证据填，没提到不等于否，不靠申办方国籍猜国内/国际。"
+    }
+  },
+  "execution": {
+    "published": false,
+    "enabled": false,
+    "quality_validated": false,
+    "approved_aliases": false,
+    "approved_scope": false,
+    "runtime_registration": false
+  },
+  "common_policy": "仅作待验证的字段指导草案，不覆盖调用方键、类型、枚举、格式、单位或范围；有冲突须待审。缺失按既有平台策略，不从草案推导新必填参数。",
+  "rules": [
+    {
+      "id": "clinical.conservative.project_owner",
+      "version": "1-draft",
+      "field": "project_owner",
+      "decision_group": "responsible_person",
+      "instruction": "只取原文明确标为项目负责人的人，不拿其他联系人补。",
+      "business_meaning_confirmed": true,
+      "quality_status": "not_run",
+      "publication_status": "draft",
+      "pending_semantics": [
+        "多位明确负责人如何输出",
+        "PI等角色是否可作为批准别名"
+      ],
+      "examples": [
+        {
+          "source": "项目负责人：甲；申办方联系人：乙",
+          "expected": "甲",
+          "kind": "synthetic_illustration_not_model_output"
+        }
+      ],
+      "content_sha256": "f069403093f5ebf27a4e719f00d122f99ff7587289b67d79cf653ce8f167832a"
+    },
+    {
+      "id": "clinical.conservative.project_owner_phone",
+      "version": "1-draft",
+      "field": "project_owner_phone",
+      "decision_group": "responsible_person",
+      "instruction": "只取明确项目负责人的电话，必须与项目负责人属于同一人，不拿其他联系人的电话补。",
+      "business_meaning_confirmed": true,
+      "quality_status": "not_run",
+      "publication_status": "draft",
+      "pending_semantics": [
+        "手机号与办公电话的适用范围尚未确认"
+      ],
+      "examples": [
+        {
+          "source": "项目负责人：甲；乙（其他联系人）电话：010-00000000",
+          "expected": null,
+          "kind": "synthetic_illustration_not_model_output"
+        }
+      ],
+      "content_sha256": "571477704b4c45b5a4e58798c35bbf6c60ca960f4f61e4154876814f8e1479fa"
+    },
+    {
+      "id": "clinical.conservative.project_owner_email",
+      "version": "1-draft",
+      "field": "project_owner_email",
+      "decision_group": "responsible_person",
+      "instruction": "只取明确项目负责人的邮箱，必须与项目负责人属于同一人，不拿其他联系人的邮箱补。",
+      "business_meaning_confirmed": true,
+      "quality_status": "not_run",
+      "publication_status": "draft",
+      "pending_semantics": [],
+      "examples": [
+        {
+          "source": "项目负责人：甲，邮箱：a@example.invalid；乙邮箱：b@example.invalid",
+          "expected": "a@example.invalid",
+          "kind": "synthetic_illustration_not_model_output"
+        }
+      ],
+      "content_sha256": "e4b6af78e9678eb59a8d493d79941d21ba261decb57ca2038a09f64cd5c28f8a"
+    },
+    {
+      "id": "clinical.conservative.planned_start_date",
+      "version": "1-draft",
+      "field": "planned_start_date",
+      "decision_group": "planned_date_precision",
+      "instruction": "当前字段要求完整日期；原文只有年月或不足完整日期时留空，不补为月初。",
+      "business_meaning_confirmed": true,
+      "quality_status": "not_run",
+      "publication_status": "draft",
+      "pending_semantics": [
+        "研究启动和首例入组等事件的对应关系尚未确认"
+      ],
+      "examples": [
+        {
+          "source": "计划开始日期：2027年2月",
+          "expected": null,
+          "kind": "synthetic_illustration_not_model_output"
+        }
+      ],
+      "content_sha256": "672621a517e36cf437dbd79ec125c0543914f2d84439978fa7a4844e83b005e7"
+    },
+    {
+      "id": "clinical.conservative.planned_end_date",
+      "version": "1-draft",
+      "field": "planned_end_date",
+      "decision_group": "planned_date_precision",
+      "instruction": "当前字段要求完整日期；原文只有年月或不足完整日期时留空，不补为月末。",
+      "business_meaning_confirmed": true,
+      "quality_status": "not_run",
+      "publication_status": "draft",
+      "pending_semantics": [
+        "末例末访和数据锁库等事件的对应关系尚未确认"
+      ],
+      "examples": [
+        {
+          "source": "计划结束日期：2027年2月",
+          "expected": null,
+          "kind": "synthetic_illustration_not_model_output"
+        }
+      ],
+      "content_sha256": "5db97b0e8297aa4966259fb37223129de0305e59078a1f1ec3e80ecf05c8044c"
+    },
+    {
+      "id": "clinical.conservative.registration_no",
+      "version": "1-draft",
+      "field": "registration_no",
+      "decision_group": "registry_identity",
+      "instruction": "取唯一明确的临床登记号；出现多条临床登记记录时不自行挑选。",
+      "business_meaning_confirmed": true,
+      "quality_status": "not_run",
+      "publication_status": "draft",
+      "pending_semantics": [
+        "具体登记库优先级尚未确认"
+      ],
+      "examples": [
+        {
+          "source": "临床登记号：REG-TEST-001；另一个临床登记号：REG-TEST-002",
+          "expected": null,
+          "kind": "synthetic_illustration_not_model_output"
+        }
+      ],
+      "content_sha256": "1e3006b618d7151efb2fcb14472d7ac187a9c1dc5d56475f39272990e42a12f7"
+    },
+    {
+      "id": "clinical.conservative.registration_date",
+      "version": "1-draft",
+      "field": "registration_date",
+      "decision_group": "registry_identity",
+      "instruction": "取唯一明确的临床登记记录的首次登记日期；须与登记号属于同一记录，多条不自行挑选。",
+      "business_meaning_confirmed": true,
+      "quality_status": "not_run",
+      "publication_status": "draft",
+      "pending_semantics": [
+        "首次登记不等于首次公开；不完整登记日期的输出方式尚未确认"
+      ],
+      "examples": [
+        {
+          "source": "临床登记号：REG-TEST-001；首次登记日期：2027-02-03；最后更新日期：2027-03-04",
+          "expected": "2027-02-03",
+          "kind": "synthetic_illustration_not_model_output"
+        }
+      ],
+      "content_sha256": "f9815ce90122ccf53b0bf19437b0f74c7e8035393bb23376ecfa8c572e509a64"
+    },
+    {
+      "id": "clinical.conservative.protocol_version",
+      "version": "1-draft",
+      "field": "protocol_version",
+      "decision_group": "protocol_version_normalization",
+      "instruction": "保留方案版本号原文，不擅自统一成V1.0，不把修订号当作版本号。",
+      "business_meaning_confirmed": true,
+      "quality_status": "not_run",
+      "publication_status": "draft",
+      "pending_semantics": [
+        "多语言及多个适用版本的选择尚未确认"
+      ],
+      "examples": [
+        {
+          "source": "方案版本号：第1.0版；修订号：02",
+          "expected": "第1.0版",
+          "kind": "synthetic_illustration_not_model_output"
+        }
+      ],
+      "content_sha256": "28ca4c4fb7b0c83fae17415f138dadcfe5672ea41a3e3c2f5d0c958648ae1542"
+    },
+    {
+      "id": "clinical.conservative.sample_size",
+      "version": "1-draft",
+      "field": "sample_size",
+      "decision_group": "study_scope_and_detail",
+      "instruction": "取整项研究的计划样本量信息。",
+      "business_meaning_confirmed": true,
+      "quality_status": "not_run",
+      "publication_status": "draft",
+      "pending_semantics": [
+        "约数范围单位的具体格式尚未确认"
+      ],
+      "examples": [
+        {
+          "source": "整项研究计划样本量：约120例；本中心计划：20例",
+          "expected": "约120例",
+          "kind": "synthetic_illustration_not_model_output"
+        }
+      ],
+      "content_sha256": "c06bd7a8d13f7e9376b352d0e3fbd47196a1b012dd534ea1a0d733fd85699964"
+    },
+    {
+      "id": "clinical.conservative.study_design",
+      "version": "1-draft",
+      "field": "study_design",
+      "decision_group": "study_scope_and_detail",
+      "instruction": "取整项研究的计划试验设计信息。",
+      "business_meaning_confirmed": true,
+      "quality_status": "not_run",
+      "publication_status": "draft",
+      "pending_semantics": [
+        "原文或摘要的输出粒度尚未确认"
+      ],
+      "examples": [
+        {
+          "source": "整项研究计划设计：随机、开放、平行对照",
+          "expected": "随机、开放、平行对照",
+          "kind": "synthetic_illustration_not_model_output"
+        }
+      ],
+      "content_sha256": "e0d57477efa887e47f3c9ca23050d7b3507166b60c09a9741e4cf71de765b13a"
+    },
+    {
+      "id": "clinical.conservative.study_group",
+      "version": "1-draft",
+      "field": "study_group",
+      "decision_group": "study_scope_and_detail",
+      "instruction": "取整项研究的计划分组信息，保留原文明示的比例、人数和给药细节，不擅自删减。",
+      "business_meaning_confirmed": true,
+      "quality_status": "not_run",
+      "publication_status": "draft",
+      "pending_semantics": [
+        "跨章节组合及输出格式尚未确认"
+      ],
+      "examples": [
+        {
+          "source": "计划分组：A组60人，B组60人，比例1:1；A组每日给药一次",
+          "expected": "A组60人，B组60人，比例1:1；A组每日给药一次",
+          "kind": "synthetic_illustration_not_model_output"
+        }
+      ],
+      "content_sha256": "78ca1ee9c8cce45a9bb87ea7f46b522f27eb06728158da27affcba0661f0329c"
+    },
+    {
+      "id": "clinical.conservative.project_scope",
+      "version": "1-draft",
+      "field": "project_scope",
+      "decision_group": "enum_evidence",
+      "instruction": "只按研究范围的直接明确证据填写，不靠申办方国籍猜国内或国际；没有明确证据时留空。",
+      "business_meaning_confirmed": true,
+      "quality_status": "not_run",
+      "publication_status": "draft",
+      "pending_semantics": [
+        "国内参照国家及结构化中心事实映射尚未确认"
+      ],
+      "examples": [
+        {
+          "source": "申办方：某外国公司；未说明研究范围",
+          "expected": null,
+          "kind": "synthetic_illustration_not_model_output"
+        }
+      ],
+      "content_sha256": "4063b34cd19c26d0fd28a1ac0b8d028cd818ddfc6c2ed8f016065b2ea4200f91"
+    },
+    {
+      "id": "clinical.conservative.insurance_flag",
+      "version": "1-draft",
+      "field": "insurance_flag",
+      "decision_group": "enum_evidence",
+      "instruction": "只按本研究保险的直接明确证据填写；没提到保险不等于否，没有明确证据时留空。",
+      "business_meaning_confirmed": true,
+      "quality_status": "not_run",
+      "publication_status": "draft",
+      "pending_semantics": [
+        "投保计划、赔偿承诺和保单有效期的详细判定尚未确认"
+      ],
+      "examples": [
+        {
+          "source": "本段没有保险相关说明",
+          "expected": null,
+          "kind": "synthetic_illustration_not_model_output"
+        }
+      ],
+      "content_sha256": "03d99ce08a471bfbe8c65a9363f05b5959d7d973b3197d13fe5513b5ef0c9d8b"
+    }
+  ]
+}

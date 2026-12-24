@@ -1,0 +1,52 @@
+# ai-center-runtime>=0.2（enterprise flavor，也是默认 flavor）requires-python>=3.12
+FROM python:3.14-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+# 构建镜像源。传空值（--build-arg APT_MIRROR= / PIP_INDEX_URL=）就用 Debian 与 pypi.org 官方源；
+# 社区版 compose 默认传空，国内可在 .env 里设成清华等镜像。
+ARG APT_MIRROR=https://mirrors.tuna.tsinghua.edu.cn
+ARG PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple
+# 发行档(ADR-0014):enterprise=装公司模型 SDK 走 AI Center Relay;open=开放模型直连
+ARG FLAVOR=enterprise
+
+WORKDIR /app
+
+# Install system dependencies required by PaddlePaddle/PaddleOCR and pdf2image (poppler)
+RUN if [ -n "${APT_MIRROR}" ]; then \
+      sed -i "s|http://deb.debian.org|${APT_MIRROR}|g; s|http://security.debian.org/debian-security|${APT_MIRROR}/debian-security|g" /etc/apt/sources.list.d/debian.sources; \
+    fi \
+    && apt-get update && apt-get install -y --no-install-recommends \
+    libgomp1 \
+    libgl1 \
+    libglib2.0-0 \
+    libsm6 \
+    libxext6 \
+    libxrender1 \
+    poppler-utils \
+    && rm -rf /var/lib/apt/lists/*
+
+# 开放档构建上下文可以没有私有 SDK 清单。enterprise 缺少该文件必须失败，不能悄悄改装 runtime。
+COPY requirements.runtime.txt /app/requirements.runtime.txt
+COPY requirements*.txt /app/
+RUN set -eu; \
+    if [ "$FLAVOR" = "enterprise" ]; then \
+      if [ ! -f /app/requirements.enterprise.txt ]; then \
+        echo "FLAVOR=enterprise 缺少 requirements.enterprise.txt，拒绝继续"; \
+        exit 1; \
+      fi; \
+      REQ=/app/requirements.enterprise.txt; \
+    elif [ "$FLAVOR" = "open" ]; then \
+      REQ=/app/requirements.runtime.txt; \
+    else \
+      echo "未知 FLAVOR=$FLAVOR"; \
+      exit 1; \
+    fi; \
+    pip install --no-cache-dir ${PIP_INDEX_URL:+-i "$PIP_INDEX_URL"} --timeout 600 --retries 5 -r "$REQ"
+
+COPY . /app
+
+EXPOSE 8080
+
+CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8080", "--workers", "2"]

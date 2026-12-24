@@ -1,0 +1,151 @@
+NeoFlow Community Edition
+
+Copyright (C) 2025-2026 mayongkang
+
+This Community Edition is licensed under the GNU Affero General Public License
+v3.0 (AGPL-3.0), chosen by the copyright holder on 2026-11-10. See the LICENSE
+file for the full, unmodified license text
+(https://www.gnu.org/licenses/agpl-3.0.txt).
+
+DUAL LICENSING
+
+The copyright holder also offers a separate commercial license. Use,
+modification, and distribution under the AGPL-3.0 follow the LICENSE file.
+Closed-source use, and any other commercial use that does not comply with the
+AGPL-3.0, requires a separately purchased commercial license from the copyright
+holder.
+
+Commercial license contact: lawrencemayk@gmail.com
+
+This NOTICE states no price and does not itself grant that commercial license.
+
+CONTRIBUTIONS
+
+External contributions are accepted under the Contributor License Agreements in
+CLA.md (individuals) and CLA-ENTITY.md (organizations), together with a DCO
+sign-off on every commit. See CONTRIBUTING.md. Contributors keep the copyright
+in their contributions.
+
+# 第三方依赖记录
+
+本节只记录导出时能够核对到的事实，不判断下游使用应适用哪一份许可证。
+
+## pypdfium2
+
+包：`pypdfium2`
+版本：`4.30.0`（`requirements.runtime.txt` 的钉扎）
+安装元数据的 `License` 字段原文：
+
+    (Apache-2.0 OR BSD-3-Clause) AND LicenseRef-PdfiumThirdParty
+
+PyMuPDF / `fitz` 已从 `requirements.runtime.txt` 移除。本仓库的 PDF 打开、取文本和渲染改走 `pypdfium2`。若系统里有 poppler-utils，文本和渲染仍可先调用外部的 `pdftotext` / `pdftoppm`。
+
+## MinerU
+
+核对来源：<https://github.com/opendatalab/MinerU> 的 `master` 与标签 `mineru-4.1.3-released` 上的 `LICENSE.md`（2026-11-09 读取）。GitHub API 对该文件给出的 SPDX 是 `NOASSERTION`，路径是 `LICENSE.md`。
+
+文件开头原文：
+
+    MinerU is licensed under Apache License 2.0 and is subject to the additional terms below.
+
+同一文件接着写了附加条款，包括：合并计算的月活超过 1 亿或月收入超过 2000 万美元时需要另行取得商业许可；向第三方提供基于 MinerU 的在线服务时，要在产品界面或公开文档中标明使用了 MinerU；不满足上述条件时许可自动终止。Apache-2.0 全文不在该文件里，文件指向 <https://www.apache.org/licenses/LICENSE-2.0>。
+
+这次读到的 `LICENSE.md` 没有写 AGPL-3.0。
+
+MinerU 不在 `requirements.runtime.txt` 或 `requirements.dev.txt` 里。NeoFlow 只通过 HTTP 调用部署方配置的 MinerU 地址，不把 MinerU 源码打进本进程。MinerU 进程里有哪些组件，由部署方决定。
+
+## DocVortex
+
+DocVortex 的许可证是单独核对的，不表示每一套 MinerU 部署内部都使用它。
+
+核对来源：<https://github.com/myhloli/DocVortex> 的 `main` 分支 `LICENSE.md`（2026-11-09 读取）。
+
+文件开头原文是 MIT License，版权行是 `Copyright (c) 2026 DocVortex contributors`，并包含标准的 MIT 许可与免责声明。
+
+DocVortex 同样不是本仓库的 Python 依赖。上面的许可证只描述该仓库的 LICENSE 文件，不断言它一定被装进部署方的 MinerU。
+
+## 直接依赖的许可证
+
+下表列出 `requirements.runtime.txt`、`requirements.dev.txt` 与 `web/package.json` 中直接声明的依赖。许可证取自 PyPI / npm registry 对所列版本公布的元数据（2026-11-27 读取）；版本范围没有钉死的，记录的是读取当天解析到的最新版本。这里只记录元数据，不代替各依赖自身的 LICENSE 文件。
+
+后端运行时（`requirements.runtime.txt`）：
+
+| 包 | 版本 | 许可证（元数据） |
+| --- | --- | --- |
+| fastapi | 0.141.1 | MIT |
+| uvicorn[standard] | 0.53.0 | BSD-3-Clause |
+| python-multipart | 0.0.32 | Apache-2.0 |
+| pypdfium2 | 4.30.0 | (Apache-2.0 OR BSD-3-Clause) AND LicenseRef-PdfiumThirdParty，见上文 |
+| pypdf | >=5.1,<7（读取时 6.21.4） | BSD-3-Clause |
+| python-docx | >=1.2,<2（读取时 1.2.0） | MIT |
+| Pillow | 11.3.0 | MIT-CMU |
+| pydantic | 2.13.5 | MIT |
+| pydantic-settings | 2.15.0 | MIT |
+| email-validator | 2.2.0 | Unlicense |
+| jsonschema | 4.26.0 | MIT |
+| PyJWT | 2.10.1 | MIT |
+| supabase | 2.11.0 | MIT |
+| postgrest | 0.19.3 | MIT |
+| openai | >=2.45,<4（读取时 3.60.0） | Apache-2.0 |
+| cryptography | 50.0.1 | Apache-2.0 OR BSD-3-Clause |
+| aiofiles | 23.2.1 | Apache-2.0 |
+| httpx | >=0.27.0（读取时 0.29.0） | BSD-3-Clause |
+| python-dotenv | 1.0.0 | BSD-3-Clause |
+| tenacity | 8.2.3 | Apache-2.0 |
+| loguru | 0.7.2 | MIT |
+
+后端开发与测试（`requirements.dev.txt`，不进 API 镜像）：
+
+| 包 | 版本 | 许可证（元数据） |
+| --- | --- | --- |
+| pytest | 7.4.4 | MIT |
+| pytest-asyncio | 0.23.3 | Apache-2.0 |
+
+前端运行时（`web/package.json` 的 `dependencies`，版本取 `web/package-lock.json`）：
+
+| 包 | 版本 | 许可证（元数据） |
+| --- | --- | --- |
+| @base-ui/react | 1.10.0 | MIT |
+| @supabase/supabase-js | 2.45.0 | MIT |
+| @tanstack/react-query | 5.90.16 | MIT |
+| axios | 1.13.2 | MIT |
+| class-variance-authority | 0.7.1 | Apache-2.0 |
+| clsx | 2.1.1 | MIT |
+| lucide-react | 0.468.0 | ISC |
+| react | 18.3.1 | MIT |
+| react-dom | 18.3.1 | MIT |
+| react-router-dom | 6.30.2 | MIT |
+| tailwind-merge | 2.6.0 | MIT |
+| zustand | 5.0.9 | MIT |
+
+`web/package-lock.json` 中没有标为开发依赖的全部 62 个包（含间接依赖），元数据许可证为 MIT（59 个）、Apache-2.0（1 个）、ISC（1 个）、BSD-2-Clause（1 个）。标为开发依赖的包（构建、lint、测试工具）未逐项列出。
+
+标志（`web/src/components/ui/logo.tsx`、`favicon.*`）为本项目自绘，字标的轮廓取自 Plus Jakarta Sans（SIL Open Font License 1.1），只含画好的路径，不含字体文件。
+
+## Python 间接依赖
+
+下面是 API 镜像里实际装上的、直接依赖再拉入的包，许可证取自各包的安装元数据（2026-12-23 从社区版镜像读取）。没有 GPL、LGPL、AGPL 类许可证。
+
+| 许可证（元数据） | 包 |
+| --- | --- |
+| MIT / MIT-0 | annotated-doc、annotated-types、anyio、attrs、cffi、gotrue、h11、h2、hpack、httptools、hyperframe、jiter、jsonschema-specifications、pip、pydantic_core、PyYAML、realtime、referencing、rpds-py、six、storage3、StrEnum、supafunc、truststore、typing-inspection、watchfiles |
+| BSD | click、httpcore、httpcore2、httpx2、idna、lxml、pycparser、starlette、websockets |
+| Apache-2.0，或可选 Apache-2.0 | deprecation、packaging、python-dateutil、sniffio、uvloop |
+| 其他 | certifi（MPL-2.0）、dnspython（ISC）、typing_extensions（PSF-2.0） |
+
+## 镜像里的系统包和第三方镜像
+
+本仓库分发的是源码。使用者按 `docker compose` 在自己的机器上构建和拉取镜像，所以下面的组件不随本仓库分发。谁要再分发构建好的镜像，谁就要遵守镜像内各组件的许可证；Debian 组件的许可证全文在镜像的 `/usr/share/doc/*/copyright`。
+
+- API 镜像以 `python:3.14-slim`（Debian）为基础，另装了 `poppler-utils`。Debian 基础系统和 `poppler-utils` 含 GPL 许可的组件；NeoFlow 只把 `pdftotext`、`pdftoppm` 当作单独的进程调用，不链接它们的库。
+- 前端镜像用 `node:22-alpine` 构建，运行时是 `nginx:1.25-alpine`。
+
+`supabase/docker-compose.yml` 引用的第三方镜像（标签见该文件），许可证取自各项目仓库对应标签的许可证文件（2026-12-23 读取）：
+
+| 镜像 | 项目 | 许可证 |
+| --- | --- | --- |
+| supabase/postgres | github.com/supabase/postgres | PostgreSQL |
+| supabase/gotrue | github.com/supabase/auth | MIT |
+| postgrest/postgrest | github.com/PostgREST/postgrest | MIT |
+| postgres | postgresql.org | PostgreSQL |
+| nginx | github.com/nginx/nginx | BSD-2-Clause |
