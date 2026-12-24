@@ -72,7 +72,7 @@ from api.contract.v1 import (
 from api.dependencies.auth import CurrentUser, require_v1_platform_or_user
 from api.exceptions import AppException, AuthorizationError, ProblemError
 from api.routes.parse import reject_forbidden_direct_fields
-from services import review_request_service, sorting_request_service
+from services import platform_model_client, review_request_service, sorting_request_service
 from services.document_ingestion import ingest_document_files, ingest_documents_separately
 from services.parse_request_service import (
     ParseRequestError,
@@ -538,7 +538,6 @@ async def get_extract_job(response: Response, id: str = Path(..., description="�
 _SORTING_ERRORS = {
     "INVALID_INPUT": ("请求参数无效", 422),
     "TEMPLATE_NOT_FOUND": ("模板不存在", 404),
-    "CAPABILITY_UNAVAILABLE": ("能力不可用", 503),
 }
 _SORTING_FILES = "要处理的文件，可传多个，按顺序拼成一份文档；与 file_urls、document_id 三选一。"
 _SORTING_FILE_URLS = FILE_URLS + "与 files、document_id 三选一。"
@@ -565,6 +564,17 @@ def _parse_json_array(value: Optional[str], field: str) -> Any:
     except ValueError:
         message = f"{field} 必须是 JSON 数组字符串"
         raise_problem("INVALID_INPUT", "请求参数无效", 422, message, errors={field: [message]})
+
+
+def _refuse_oversized(body: Dict[str, Any]) -> Dict[str, Any]:
+    """中台网关收到超过 2 MB 的响应会报 502，这里先说清原因；不经中台的部署没有这个上限。"""
+    if (platform_model_client.model_access_mode() == "relay"
+            and len(json.dumps(body, ensure_ascii=False).encode("utf-8")) > _MAX_PUBLIC_RESPONSE_BYTES):
+        raise_problem(
+            "FILE_TOO_LARGE", "响应过大", 413,
+            "结果超过网关 2 MB 响应上限。请减少一次提交的文档或条目；比对请确认两份文档是同一份材料的两个版本",
+        )
+    return body
 
 
 def _sorting_resource(job: Dict[str, Any], row: Optional[Dict[str, Any]]) -> Dict[str, Any]:
@@ -648,6 +658,7 @@ async def _create_sorting_job(
 
 def _submitted(response: Response, kind: str, job_id: str, prefer: Optional[str], resource: Dict[str, Any]) -> Dict[str, Any]:
     """提交接口的响应状态与头：没带 Prefer 或任务还没结束为 202，否则 200。"""
+    _refuse_oversized(resource)
     if prefer is None or resource["status"] in ("queued", "running"):
         response.status_code = 202
         response.headers["Location"] = f"/api/v1/{kind}-jobs/{job_id}"
@@ -662,7 +673,7 @@ async def _get_sorting_job(kind: str, response: Response, job_id: str, prefer: O
     job = await _visible(await _poll(job_id, wait_seconds(prefer)), user)
     if job_capability(job) != kind:
         raise_problem("JOB_NOT_FOUND", "任务不存在", 404, "任务不存在")
-    body = _sorting_resource(job, await _sorting_row(job))
+    body = _refuse_oversized(_sorting_resource(job, await _sorting_row(job)))
     response.headers.update(prefer_headers(prefer, waited=(wait_seconds(prefer) or 0) > 0))
     if body["status"] in ("queued", "running"):
         response.headers["Retry-After"] = RETRY_AFTER
@@ -672,12 +683,13 @@ async def _get_sorting_job(kind: str, response: Response, job_id: str, prefer: O
 @router.post(
     "/classify-jobs",
     operation_id="create_classify_job",
+    openapi_extra={"x-ai-center-public": True},
     summary="提交分类任务",
     description=(
         "上传文档（files）、给出链接（file_urls）或指定已上传的文档（document_id），判断整份文档属于类别清单里的哪一类。"
         "类别清单直接传 categories，或用 template_code 引用已发布模板（两者只能选一个）。"
         "文档还没有完整解析结果时先解析。默认立即返回 202；带 `Prefer: wait=N` 时窗口内完成返回 200。"
-        "成功后 result 给出类别、把握程度（high、medium、low）、理由、依据页和实际读了几页。平台 Relay 模式下不提供。"
+        "成功后 result 给出类别、把握程度（high、medium、low）、理由、依据页和实际读了几页。"
     ),
     responses=CREATE_CLASSIFY_JOB_RESPONSES,
 )
@@ -703,6 +715,7 @@ async def create_classify_job(
 @router.get(
     "/classify-jobs/{id}",
     operation_id="get_classify_job",
+    openapi_extra={"x-ai-center-public": True},
     summary="查询分类任务",
     description="返回分类任务的状态；成功后 result 为类别、把握程度、理由和依据页。任务未结束时响应带 Retry-After。",
     responses=GET_CLASSIFY_JOB_RESPONSES,
@@ -714,12 +727,13 @@ async def get_classify_job(response: Response, id: str = Path(..., description="
 @router.post(
     "/split-jobs",
     operation_id="create_split_job",
+    openapi_extra={"x-ai-center-public": True},
     summary="提交拆分任务",
     description=(
         "上传文档（files）、给出链接（file_urls）或指定已上传的文档（document_id），把一个装了多份材料的文件按页分成段，每段归到类别清单里的一类；相邻的同类材料分成多段。"
         "类别清单直接传 categories，或用 template_code 引用已发布模板（两者只能选一个）。"
         "文档还没有完整解析结果时先解析。默认立即返回 202；带 `Prefer: wait=N` 时窗口内完成返回 200。"
-        "成功后 result 给出每段的类别、起止页和把握程度。平台 Relay 模式下不提供。"
+        "成功后 result 给出每段的类别、起止页和把握程度。"
     ),
     responses=CREATE_SPLIT_JOB_RESPONSES,
 )
@@ -745,6 +759,7 @@ async def create_split_job(
 @router.get(
     "/split-jobs/{id}",
     operation_id="get_split_job",
+    openapi_extra={"x-ai-center-public": True},
     summary="查询拆分任务",
     description="返回拆分任务的状态；成功后 result 为各段的类别、起止页和把握程度。任务未结束时响应带 Retry-After。",
     responses=GET_SPLIT_JOB_RESPONSES,
@@ -880,7 +895,7 @@ async def _get_documents_job(
     job = await _visible(await _poll(job_id, wait_seconds(prefer)), user)
     if job_capability(job) != kind:
         raise_problem("JOB_NOT_FOUND", "任务不存在", 404, "任务不存在")
-    body = resource(job, await _sorting_row(job))
+    body = _refuse_oversized(resource(job, await _sorting_row(job)))
     response.headers.update(prefer_headers(prefer, waited=(wait_seconds(prefer) or 0) > 0))
     if body["status"] in ("queued", "running"):
         response.headers["Retry-After"] = RETRY_AFTER
@@ -890,12 +905,13 @@ async def _get_documents_job(
 @router.post(
     "/review-jobs",
     operation_id="create_review_job",
+    openapi_extra={"x-ai-center-public": True},
     summary="提交审核任务",
     description=(
         "上传文档（files）、给出链接（file_urls）或指定已上传的文档（document_ids），按审核点清单逐条审核；"
         "一次 1–10 份文档，每个文件或链接是一份文档。审核点直接传 checks，或用 template_code 引用已发布模板（两者只能选一个）。"
         "文档还没有完整解析结果时先解析。默认立即返回 202；带 `Prefer: wait=N` 时窗口内完成返回 200。"
-        "成功后 result 给出每个审核点的结论、发现和原文依据。平台 Relay 模式下不提供。"
+        "成功后 result 给出每个审核点的结论、发现和原文依据。"
     ),
     responses=CREATE_REVIEW_JOB_RESPONSES,
 )
@@ -941,6 +957,7 @@ async def create_review_job(
 @router.get(
     "/review-jobs/{id}",
     operation_id="get_review_job",
+    openapi_extra={"x-ai-center-public": True},
     summary="查询审核任务",
     description="返回审核任务的状态；成功后 result 为各审核点的结论、发现和原文依据。任务未结束时响应带 Retry-After。",
     responses=GET_REVIEW_JOB_RESPONSES,
@@ -958,6 +975,7 @@ _COMPARE_DOCUMENT_IDS = f"两份已上传文档的 ID，{_COMPARE_ORDER}、不�
 @router.post(
     "/compare-jobs",
     operation_id="create_compare_job",
+    openapi_extra={"x-ai-center-public": True},
     summary="提交比对任务",
     description=(
         "上传文档（files）、给出链接（file_urls）或指定已上传的文档（document_ids），找出两个版本之间改了什么。"
@@ -994,6 +1012,7 @@ async def create_compare_job(
 @router.get(
     "/compare-jobs/{id}",
     operation_id="get_compare_job",
+    openapi_extra={"x-ai-center-public": True},
     summary="查询比对任务",
     description="返回比对任务的状态；成功后 result 为两份文档之间的改动。任务未结束时响应带 Retry-After。",
     responses=GET_COMPARE_JOB_RESPONSES,

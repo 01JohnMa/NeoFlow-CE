@@ -153,6 +153,9 @@ if ! DB_HOST="$GATE_DIR" DB_PORT="$PORT" DB_NAME="$CHAIN_DB_NAME" DB_USER=postgr
     exit 1
 fi
 
+echo "[gate] 迁移链库：对外角色能执行的函数只有白名单"
+psql_chain -f "$ROOT/tests/db/test_function_privileges.sql"
+
 echo "[gate] 迁移链库：交卷契约（过期截止、失效租约、重复交卷、响应丢失回读、质量快照）"
 psql_chain -f "$ROOT/tests/db/test_extract_commit_deadline.sql"
 

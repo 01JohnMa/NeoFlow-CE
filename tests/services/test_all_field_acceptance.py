@@ -15,6 +15,8 @@ ROOT=Path(__file__).resolve().parents[2]
 SUITE=ROOT/'benchmarks/prj_basic_info_drug_registration/acceptance-v2-draft'
 if not (SUITE/'input-contract.json').exists():
     pytest.skip('Local acceptance corpus not packaged for publication',allow_module_level=True)
+from scripts.run_prj_basic_info_benchmark import DEFAULT_MANIFEST  # noqa: E402  社区版和内部版不带这个脚本，跳过之后才能导入
+
 CONTRACT=json.loads((SUITE/'input-contract.json').read_text())
 SEED=ROOT/'configurations/seeds/prj-basic-info-drug-registration.json'
 
@@ -61,12 +63,13 @@ def test_matcher_handles_all_seed_shapes_only_with_hypothetically_approved_scope
     assert all(a['status']=='free'for a in empty.values())
 
 
+@pytest.mark.skipif(not DEFAULT_MANIFEST.exists(),reason='真实方案的标准答案只在本机测试资料目录里（NEOFLOW_TEST_DOCS）')
 def test_new_expectations_are_complete_inventory_but_do_not_fake_full_quality_gold():
-    for path in SUITE.glob('*.json'):
+    cases=sorted((DEFAULT_MANIFEST.parent/'acceptance-v2-draft').glob('*.json'));assert len(cases)==3
+    for path in cases:
         case=json.loads(path.read_text())
-        if 'field_expectations'not in case:continue
         expected=case['field_expectations'];assert set(expected)=={r['key']for r in CONTRACT['standard_inventory']}
-        legacy=SUITE.parent/'gold'/path.name
+        legacy=DEFAULT_MANIFEST.parent/'gold'/path.name
         assert hashlib.sha256(legacy.read_bytes()).hexdigest()==case['legacy_gold_sha256']
         for key,row in expected.items():
             if row['status']=='source_backed_proposed_not_independently_validated':
@@ -74,5 +77,8 @@ def test_new_expectations_are_complete_inventory_but_do_not_fake_full_quality_go
                 a,b=row['evidence']['value_span'];assert row['evidence']['quote'][a:b]==row['expected']
             elif row['status']=='pending_source_review':assert 'expected'not in row
             elif row['status']=='legacy_expected_unmodified':assert row['expected']==row['legacy_value']
+
+
+def test_scorer_is_the_one_the_policy_pins():
     policy=json.loads((SUITE/'scoring-policy.json').read_text())
     assert hashlib.sha256((ROOT/policy['original_scorer']).read_bytes()).hexdigest()==policy['original_scorer_sha256']

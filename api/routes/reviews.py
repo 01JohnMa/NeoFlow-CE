@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from api.dependencies.auth import CurrentUser, get_current_user
-from services import review_annotation, review_decisions, review_drafting, review_library
+from services import platform_model_client, review_annotation, review_decisions, review_drafting, review_library
 from services.base import run_sync
 from services.document_review import ReviewDocument, ReviewError
 from services.job_runner import _model_invoke
@@ -25,7 +25,6 @@ from services.public_v1_read_model import (
     normalize_usage,
     sorting_result_row,
 )
-from services.sorting_request_service import SortingRequestError, refuse_relay_mode
 from services.supabase_service import supabase_service
 
 router = APIRouter()
@@ -183,11 +182,12 @@ async def export_annotated_document(
 
 @router.post("/review-drafts", include_in_schema=False)
 async def post_review_draft(request: ReviewDraftRequest, user: CurrentUser = Depends(get_current_user)):
-    """从一份已解析的制度、范本或检查表起草审核清单；不落库。"""
-    try:
-        refuse_relay_mode("审核")
-    except SortingRequestError as exc:
-        raise HTTPException(status_code=503, detail=exc.message) from exc
+    """从一份已解析的制度、范本或检查表起草审核清单；不落库。
+
+    控制台请求没有平台 Invocation，Relay 模式下模型调用无从归因，所以不提供。
+    """
+    if platform_model_client.model_access_mode() == "relay":
+        raise HTTPException(status_code=503, detail="平台模式不提供起草清单")
     document_id = str(request.document_id)
     document = await supabase_service.get_document(document_id)
     if not document or not can_access_document(document, user):

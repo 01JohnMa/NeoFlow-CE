@@ -1773,7 +1773,7 @@
   "info": {
     "description": "NeoFlow 智能文档处理平台",
     "title": "NeoFlow",
-    "version": "0.3.0"
+    "version": "0.3.1"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -4318,7 +4318,7 @@
     },
     "/api/v1/classify-jobs": {
       "post": {
-        "description": "上传文档（files）、给出链接（file_urls）或指定已上传的文档（document_id），判断整份文档属于类别清单里的哪一类。类别清单直接传 categories，或用 template_code 引用已发布模板（两者只能选一个）。文档还没有完整解析结果时先解析。默认立即返回 202；带 `Prefer: wait=N` 时窗口内完成返回 200。成功后 result 给出类别、把握程度（high、medium、low）、理由、依据页和实际读了几页。平台 Relay 模式下不提供。",
+        "description": "上传文档（files）、给出链接（file_urls）或指定已上传的文档（document_id），判断整份文档属于类别清单里的哪一类。类别清单直接传 categories，或用 template_code 引用已发布模板（两者只能选一个）。文档还没有完整解析结果时先解析。默认立即返回 202；带 `Prefer: wait=N` 时窗口内完成返回 200。成功后 result 给出类别、把握程度（high、medium、low）、理由、依据页和实际读了几页。",
         "operationId": "create_classify_job",
         "parameters": [
           {
@@ -5276,7 +5276,7 @@
                 }
               }
             },
-            "description": "服务暂时不可用，按 Retry-After 稍后重试；平台 Relay 模式下不提供本能力，错误码 CAPABILITY_UNAVAILABLE",
+            "description": "服务暂时不可用，按 Retry-After 稍后重试",
             "headers": {
               "Retry-After": {
                 "description": "建议的重试间隔秒数",
@@ -5291,7 +5291,8 @@
         "tags": [
           "AI Center v1",
           "AI Center v1"
-        ]
+        ],
+        "x-ai-center-public": true
       }
     },
     "/api/v1/classify-jobs/{id}": {
@@ -5698,6 +5699,46 @@
             },
             "description": "任务不存在或已过期，错误码 JOB_NOT_FOUND、JOB_EXPIRED"
           },
+          "413": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "object"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "结果超过中台网关 2 MB 响应上限，错误码 FILE_TOO_LARGE；不经中台的部署没有这个上限"
+          },
           "422": {
             "content": {
               "application/problem+json": {
@@ -5879,7 +5920,8 @@
         "tags": [
           "AI Center v1",
           "AI Center v1"
-        ]
+        ],
+        "x-ai-center-public": true
       }
     },
     "/api/v1/compare-jobs": {
@@ -7324,7 +7366,8 @@
         "tags": [
           "AI Center v1",
           "AI Center v1"
-        ]
+        ],
+        "x-ai-center-public": true
       }
     },
     "/api/v1/compare-jobs/{id}": {
@@ -7991,6 +8034,46 @@
             },
             "description": "任务不存在或已过期，错误码 JOB_NOT_FOUND、JOB_EXPIRED"
           },
+          "413": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "object"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "结果超过中台网关 2 MB 响应上限，错误码 FILE_TOO_LARGE；不经中台的部署没有这个上限"
+          },
           "422": {
             "content": {
               "application/problem+json": {
@@ -8172,7 +8255,8 @@
         "tags": [
           "AI Center v1",
           "AI Center v1"
-        ]
+        ],
+        "x-ai-center-public": true
       }
     },
     "/api/v1/extract-jobs": {
@@ -14017,7 +14101,7 @@
     },
     "/api/v1/review-jobs": {
       "post": {
-        "description": "上传文档（files）、给出链接（file_urls）或指定已上传的文档（document_ids），按审核点清单逐条审核；一次 1–10 份文档，每个文件或链接是一份文档。审核点直接传 checks，或用 template_code 引用已发布模板（两者只能选一个）。文档还没有完整解析结果时先解析。默认立即返回 202；带 `Prefer: wait=N` 时窗口内完成返回 200。成功后 result 给出每个审核点的结论、发现和原文依据。平台 Relay 模式下不提供。",
+        "description": "上传文档（files）、给出链接（file_urls）或指定已上传的文档（document_ids），按审核点清单逐条审核；一次 1–10 份文档，每个文件或链接是一份文档。审核点直接传 checks，或用 template_code 引用已发布模板（两者只能选一个）。文档还没有完整解析结果时先解析。默认立即返回 202；带 `Prefer: wait=N` 时窗口内完成返回 200。成功后 result 给出每个审核点的结论、发现和原文依据。",
         "operationId": "create_review_job",
         "parameters": [
           {
@@ -15537,7 +15621,7 @@
                 }
               }
             },
-            "description": "服务暂时不可用，按 Retry-After 稍后重试；平台 Relay 模式下不提供本能力，错误码 CAPABILITY_UNAVAILABLE",
+            "description": "服务暂时不可用，按 Retry-After 稍后重试",
             "headers": {
               "Retry-After": {
                 "description": "建议的重试间隔秒数",
@@ -15552,7 +15636,8 @@
         "tags": [
           "AI Center v1",
           "AI Center v1"
-        ]
+        ],
+        "x-ai-center-public": true
       }
     },
     "/api/v1/review-jobs/{id}": {
@@ -16267,6 +16352,46 @@
             },
             "description": "任务不存在或已过期，错误码 JOB_NOT_FOUND、JOB_EXPIRED"
           },
+          "413": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "object"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "结果超过中台网关 2 MB 响应上限，错误码 FILE_TOO_LARGE；不经中台的部署没有这个上限"
+          },
           "422": {
             "content": {
               "application/problem+json": {
@@ -16448,12 +16573,13 @@
         "tags": [
           "AI Center v1",
           "AI Center v1"
-        ]
+        ],
+        "x-ai-center-public": true
       }
     },
     "/api/v1/split-jobs": {
       "post": {
-        "description": "上传文档（files）、给出链接（file_urls）或指定已上传的文档（document_id），把一个装了多份材料的文件按页分成段，每段归到类别清单里的一类；相邻的同类材料分成多段。类别清单直接传 categories，或用 template_code 引用已发布模板（两者只能选一个）。文档还没有完整解析结果时先解析。默认立即返回 202；带 `Prefer: wait=N` 时窗口内完成返回 200。成功后 result 给出每段的类别、起止页和把握程度。平台 Relay 模式下不提供。",
+        "description": "上传文档（files）、给出链接（file_urls）或指定已上传的文档（document_id），把一个装了多份材料的文件按页分成段，每段归到类别清单里的一类；相邻的同类材料分成多段。类别清单直接传 categories，或用 template_code 引用已发布模板（两者只能选一个）。文档还没有完整解析结果时先解析。默认立即返回 202；带 `Prefer: wait=N` 时窗口内完成返回 200。成功后 result 给出每段的类别、起止页和把握程度。",
         "operationId": "create_split_job",
         "parameters": [
           {
@@ -17451,7 +17577,7 @@
                 }
               }
             },
-            "description": "服务暂时不可用，按 Retry-After 稍后重试；平台 Relay 模式下不提供本能力，错误码 CAPABILITY_UNAVAILABLE",
+            "description": "服务暂时不可用，按 Retry-After 稍后重试",
             "headers": {
               "Retry-After": {
                 "description": "建议的重试间隔秒数",
@@ -17466,7 +17592,8 @@
         "tags": [
           "AI Center v1",
           "AI Center v1"
-        ]
+        ],
+        "x-ai-center-public": true
       }
     },
     "/api/v1/split-jobs/{id}": {
@@ -17900,6 +18027,46 @@
             },
             "description": "任务不存在或已过期，错误码 JOB_NOT_FOUND、JOB_EXPIRED"
           },
+          "413": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "errors": {
+                      "type": "object"
+                    },
+                    "instance": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "结果超过中台网关 2 MB 响应上限，错误码 FILE_TOO_LARGE；不经中台的部署没有这个上限"
+          },
           "422": {
             "content": {
               "application/problem+json": {
@@ -18081,7 +18248,8 @@
         "tags": [
           "AI Center v1",
           "AI Center v1"
-        ]
+        ],
+        "x-ai-center-public": true
       }
     },
     "/health": {

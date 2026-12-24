@@ -42,11 +42,10 @@ class TestResolveRules:
         assert caught.value.code == "INVALID_INPUT"
 
     @pytest.mark.asyncio
-    async def test_relay_mode_is_refused_first(self):
-        with patch("services.platform_model_client.model_access_mode", return_value="relay"), \
-             pytest.raises(sorting.SortingRequestError) as caught:
-            await _resolve(categories=["a"])
-        assert caught.value.code == "CAPABILITY_UNAVAILABLE"
+    async def test_the_platform_deployment_takes_the_same_rules(self):
+        with patch("services.platform_model_client.model_access_mode", return_value="relay"):
+            rules, template = await _resolve(categories=["a"])
+        assert [item["name"] for item in rules["categories"]] == ["a"] and template is None
 
     @pytest.mark.asyncio
     async def test_template_rules_come_from_the_current_published_revision(self):

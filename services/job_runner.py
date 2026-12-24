@@ -640,8 +640,7 @@ class JobRunner:
 
         Relay 模式（平台部署）下：
         - 绑定 Job 行上的 platform_invocation_id，供模型客户端归因；
-        - 缺少 Invocation 的模型类 Job 直接失败（模型归因不可缺）；
-        - classify/split/review 属 P1 能力（未接入 Relay 前明确失败，不静默直连）。
+        - 缺少 Invocation 的模型类 Job 直接失败（模型归因不可缺）。
         """
         execution_type, revision, configuration = await self._resolve_dispatch(job)
 
@@ -659,13 +658,6 @@ class JobRunner:
             SPLIT_CONFIGURATION_TYPE,
             REVIEW_CONFIGURATION_TYPE,
         }
-        if relay_mode and execution_type in {
-            CLASSIFY_CONFIGURATION_TYPE, SPLIT_CONFIGURATION_TYPE, REVIEW_CONFIGURATION_TYPE,
-        }:
-            raise JobRunnerError(
-                f"MODEL_CAPABILITY_UNAVAILABLE: {execution_type} 尚未接入平台 Relay"
-            )
-
         invocation_id = str(job.get("platform_invocation_id") or "").strip()
         if relay_mode and not invocation_id and execution_type in model_kinds:
             raise JobRunnerError(

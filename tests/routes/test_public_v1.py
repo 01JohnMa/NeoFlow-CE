@@ -1224,15 +1224,18 @@ def test_sorting_refused_admission_discards_the_upload(v1_client, monkeypatch, a
     stubs["discard"].assert_awaited_once()
 
 
-@pytest.mark.parametrize("kind", ["classify", "split"])
-def test_sorting_relay_mode_is_refused_with_503(v1_client, monkeypatch, kind):
+@pytest.mark.parametrize("kind", ["classify", "split", "review", "compare"])
+def test_results_over_the_gateway_limit_say_so_only_behind_the_platform(v1_client, monkeypatch, kind):
+    from services.result_service import result_service
+
     client, module = v1_client
-    stubs = _sorting_stubs(monkeypatch, module, kind)
-    stubs["resolve_rules"].side_effect = module.sorting_request_service.SortingRequestError("CAPABILITY_UNAVAILABLE", "平台 Relay 模式下不提供")
-    response = client.post(f"/api/v1/{kind}-jobs", files=_sorting_form(file_urls="https://example.test/a.pdf", categories=_CATEGORIES))
-    assert response.status_code == 503
-    assert response.json()["code"] == "CAPABILITY_UNAVAILABLE"
-    stubs["ingest"].assert_not_awaited()
+    monkeypatch.setattr(module, "_poll", AsyncMock(return_value={**_sorting_job(kind, "completed"), "document_ids": ["doc-1"]}))
+    monkeypatch.setattr(result_service, "list_results", AsyncMock(return_value=[{"data": {"text": "字" * 700_000}, "engine": {}}]))
+    path = f"/api/v1/{kind}-jobs/job-1"
+    assert client.get(path).status_code == 200
+    monkeypatch.setattr("services.platform_model_client.model_access_mode", lambda: "relay")
+    response = client.get(path)
+    assert (response.status_code, response.json()["code"]) == (413, "FILE_TOO_LARGE")
 
 
 def test_sorting_unknown_template_and_document_id_format_are_404(v1_client, monkeypatch):

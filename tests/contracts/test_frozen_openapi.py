@@ -24,6 +24,14 @@ def test_public_document_operation_ids_are_exactly_the_v1_contract():
         ("/api/v1/parse-batches/{id}", "get"): "get_parse_batch",
         ("/api/v1/extract-jobs", "post"): "create_extract_job",
         ("/api/v1/extract-jobs/{id}", "get"): "get_extract_job",
+        ("/api/v1/classify-jobs", "post"): "create_classify_job",
+        ("/api/v1/classify-jobs/{id}", "get"): "get_classify_job",
+        ("/api/v1/split-jobs", "post"): "create_split_job",
+        ("/api/v1/split-jobs/{id}", "get"): "get_split_job",
+        ("/api/v1/review-jobs", "post"): "create_review_job",
+        ("/api/v1/review-jobs/{id}", "get"): "get_review_job",
+        ("/api/v1/compare-jobs", "post"): "create_compare_job",
+        ("/api/v1/compare-jobs/{id}", "get"): "get_compare_job",
     }
     paths = app.openapi()["paths"]
     public = {
@@ -34,25 +42,6 @@ def test_public_document_operation_ids_are_exactly_the_v1_contract():
         and operation.get("x-ai-center-public") is True
     }
     assert public == expected
-
-
-def test_v1_contract_is_the_public_operations_plus_classify_split_review_and_compare():
-    """分类、拆分、审核和比对在冻结合同里，但不标 x-ai-center-public（ADR-0047）。"""
-    operations = {(path, method): operation["operationId"] for _, path, method, operation in _v1_operations()}
-    unmarked = {
-        ("/api/v1/classify-jobs", "post"): "create_classify_job",
-        ("/api/v1/classify-jobs/{id}", "get"): "get_classify_job",
-        ("/api/v1/split-jobs", "post"): "create_split_job",
-        ("/api/v1/split-jobs/{id}", "get"): "get_split_job",
-        ("/api/v1/review-jobs", "post"): "create_review_job",
-        ("/api/v1/review-jobs/{id}", "get"): "get_review_job",
-        ("/api/v1/compare-jobs", "post"): "create_compare_job",
-        ("/api/v1/compare-jobs/{id}", "get"): "get_compare_job",
-    }
-    assert len(operations) == 16
-    assert unmarked.items() <= operations.items()
-    assert not [key for _, path, method, operation in _v1_operations()
-                if (key := (path, method)) in unmarked and "x-ai-center-public" in operation]
 
 
 def test_removed_legacy_routes_are_absent():
@@ -145,6 +134,13 @@ def test_parse_result_schema_accepts_stored_pages_without_markdown():
     assert not errors, errors
 
 
+def _result_errors(kind, result):
+    """网关按合同校验响应，不合规即 502。"""
+    document = app.openapi()
+    schema = document["paths"][f"/api/v1/{kind}-jobs/{{id}}"]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
+    return [error.message for error in _schema_validator(document, schema["properties"]["result"]).iter_errors(result)]
+
+
 def test_what_the_compare_engine_returns_satisfies_the_declared_schema():
     from services.document_compare import compare_documents
     from services.document_review import ReviewDocument
@@ -157,10 +153,43 @@ def test_what_the_compare_engine_returns_satisfies_the_declared_schema():
     result = compare_documents(before=side("a", "总价 100 元，当场付清。", "附件一并生效"),
                                after=side("b", "总价 200 元。当场付清。", "附件一并生效", "本条为新增内容"))
     assert result["changes"] and result["punctuation"]
-    document = app.openapi()
-    schema = document["paths"]["/api/v1/compare-jobs/{id}"]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
-    errors = [error.message for error in _schema_validator(document, schema["properties"]["result"]).iter_errors(result)]
-    assert not errors, errors
+    assert not _result_errors("compare", result)
+
+
+def test_what_the_review_engine_returns_satisfies_the_declared_schema():
+    from tests.services.test_document_review import Model, check, reply, rules, run
+
+    result = run(Model(reply(
+        check(1, "fail", calculations=[{"about": "定金上限", "left": "30,000", "op": "≤", "right": "100,000 × 20%"}]),
+        check(2),
+        check(3, "not_found", issues=[{"description": "没有写争议解决", "suggestion": "补一条", "evidence": []}]),
+        check(4, "not_applicable"),
+        check(5, "pass", evidence=[{"block": "p1-b1", "quote": "原文里没有这句话"}]),
+    )), rules("定金", "交货", "争议", "进口", "验收")).result
+    assert {item["status"] for item in result["checks"]} == {"fail", "pass", "not_found", "not_applicable", "undetermined"}
+    assert not _result_errors("review", result)
+
+
+@pytest.mark.asyncio
+async def test_what_the_sorting_engine_returns_satisfies_the_declared_schemas():
+    from services.document_sorting import classify_document, split_document
+    from tests.services.test_document_sorting import page, pages_reply, parsed, reply, rules
+
+    async def split_answer(messages, call_id):
+        return reply(pages_reply(page(1, first=True), page(2, category=0, first=True, confidence="low")))
+
+    split = await split_document(
+        parse_data=parsed("发票", "其他"), rules=rules(allow_uncategorized="include"), invoke=split_answer)
+    assert [item["category"] for item in split.result["segments"]] == ["发票", None]
+    assert not _result_errors("split", split.result)
+
+    async def classify_answer(messages, call_id):
+        return reply({"category": 1, "confidence": "high", "reason": "标题写着发票", "pages": [1]})
+
+    classified = await classify_document(
+        parse_data=parsed("增值税发票"), rules=rules(max_pages=None), invoke=classify_answer)
+    assert classified.result["category"] == "发票"
+    assert not _result_errors("classify", classified.result)
 
 
 def test_terminal_usage_for_stored_jobs_satisfies_declared_schemas():

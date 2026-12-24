@@ -793,15 +793,17 @@ def _create_sorting_responses(
         409: _problem_response(_IDEMPOTENCY_IN_USE),
         422: _problem_response(_INVALID_SUBMISSION),
         **_COMMON_ERRORS,
-        503: _problem_response(
-            "服务暂时不可用，按 Retry-After 稍后重试；平台 Relay 模式下不提供本能力，错误码 CAPABILITY_UNAVAILABLE",
-            retry_after=True,
-        ),
     }
 
 
 def _get_sorting_responses(schema: Dict[str, Any], succeeded: Dict[str, Any]) -> Dict[int, Any]:
-    return {200: _json("当前任务资源", schema, succeeded), 404: _TASK_NOT_FOUND, 422: _INVALID_QUERY, **_COMMON_ERRORS}
+    return {
+        200: _json("当前任务资源", schema, succeeded),
+        404: _TASK_NOT_FOUND,
+        413: _problem_response("结果超过中台网关 2 MB 响应上限，错误码 FILE_TOO_LARGE；不经中台的部署没有这个上限"),
+        422: _INVALID_QUERY,
+        **_COMMON_ERRORS,
+    }
 
 
 CREATE_CLASSIFY_JOB_RESPONSES = _create_sorting_responses(_CLASSIFY_JOB_SCHEMA, _EXAMPLE_CLASSIFY_SUCCEEDED)
@@ -811,7 +813,7 @@ GET_SPLIT_JOB_RESPONSES = _get_sorting_responses(_SPLIT_JOB_SCHEMA, _EXAMPLE_SPL
 CREATE_REVIEW_JOB_RESPONSES = _create_sorting_responses(
     _REVIEW_JOB_SCHEMA, _EXAMPLE_REVIEW_SUCCEEDED, queued=_EXAMPLE_REVIEW_QUEUED, document_field="document_ids")
 GET_REVIEW_JOB_RESPONSES = _get_sorting_responses(_REVIEW_JOB_SCHEMA, _EXAMPLE_REVIEW_SUCCEEDED)
-# 比对不用模型也没有模板：平台 Relay 模式照常提供，404 只有文档一种。
+# 比对没有模板：404 只有文档一种。
 CREATE_COMPARE_JOB_RESPONSES = {
     200: _json("等待窗口内已结束，返回终态任务", _COMPARE_JOB_SCHEMA, _EXAMPLE_COMPARE_SUCCEEDED),
     202: _json("已受理，按 Location 查询任务", _COMPARE_JOB_SCHEMA, _EXAMPLE_COMPARE_QUEUED),

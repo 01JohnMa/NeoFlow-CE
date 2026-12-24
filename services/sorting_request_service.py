@@ -13,7 +13,6 @@ from typing import Any, Callable, Dict, Optional, Tuple
 from loguru import logger
 
 from config.settings import settings
-from services import platform_model_client
 from services.base import run_sync
 from services.category_rules import CategoryRulesError, normalize_rules
 from services.configuration_service import configuration_service
@@ -24,7 +23,7 @@ SORTING_SPEC_VERSION = "1"
 
 
 class SortingRequestError(Exception):
-    """受理前的拒绝；code 为 INVALID_INPUT / TEMPLATE_NOT_FOUND / CAPABILITY_UNAVAILABLE。"""
+    """受理前的拒绝；code 为 INVALID_INPUT / TEMPLATE_NOT_FOUND。"""
 
     def __init__(self, code: str, message: str):
         super().__init__(message)
@@ -42,11 +41,7 @@ async def resolve_rules(
     max_pages: Optional[int],
     allow_uncategorized: Optional[str],
 ) -> Tuple[Dict[str, Any], Optional[Dict[str, Any]]]:
-    """返回 (规则, 模板或 None)。template_code 与 categories 恰好给一个。
-
-    受理的第一步，在收文件之前：平台 Relay 模式在这里就拒绝。
-    """
-    refuse_relay_mode("分类和拆分")
+    """返回 (规则, 模板或 None)。template_code 与 categories 恰好给一个。"""
     options = {
         key: value for key, value in (
             ("instructions", instructions),
@@ -66,11 +61,6 @@ async def resolve_rules(
         return normalize_rules(kind, section), template
     except CategoryRulesError as exc:
         raise SortingRequestError("INVALID_INPUT", exc.message) from exc
-
-
-def refuse_relay_mode(capability_name: str) -> None:
-    if platform_model_client.model_access_mode() == "relay":
-        raise SortingRequestError("CAPABILITY_UNAVAILABLE", f"平台模式暂不提供{capability_name}")
 
 
 async def published_template(kind: str, tenant_id: str, template_code: str) -> Tuple[Any, Dict[str, Any]]:

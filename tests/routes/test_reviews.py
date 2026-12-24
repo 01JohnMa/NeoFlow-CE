@@ -262,7 +262,7 @@ def test_draft_refusals(user_client, stored, drafting, monkeypatch):
 
     monkeypatch.setattr("services.platform_model_client.model_access_mode", lambda: "relay")
     response = _draft(user_client)
-    assert response.status_code == 503 and "平台模式暂不提供审核" in response.text
+    assert response.status_code == 503 and "平台模式不提供起草清单" in response.text
 
 
 def test_drafting_requires_login(unauth_client):

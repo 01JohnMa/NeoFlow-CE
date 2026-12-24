@@ -91,5 +91,6 @@ CLAUDE.md
 .scratch/
 .video_agent/
 
-# 长文档压测语料，scripts/build_padded_corpus.py 从 FOT 生成；200 页那份已入库
-benchmarks/prj_basic_info_drug_registration/corpus/*_padded_*.pdf
+# 真实方案和标准答案未脱敏，只放本机测试资料目录，不进仓库
+benchmarks/prj_basic_info_drug_registration/corpus/
+benchmarks/prj_basic_info_drug_registration/gold/

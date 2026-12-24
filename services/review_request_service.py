@@ -13,7 +13,6 @@ from services.sorting_request_service import (
     fingerprint,
     frozen_parse_params,
     published_template,
-    refuse_relay_mode,
     run_admission,
 )
 from services.supabase_service import supabase_service
@@ -29,11 +28,7 @@ async def resolve_review_rules(
     instructions: Optional[str],
     document_labels: Optional[Any] = None,
 ) -> Tuple[Dict[str, Any], Optional[Dict[str, Any]]]:
-    """返回 (规则, 模板或 None)。template_code 与 checks 恰好给一个。
-
-    受理的第一步，在收文件之前：平台 Relay 模式在这里就拒绝。
-    """
-    refuse_relay_mode("审核")
+    """返回 (规则, 模板或 None)。template_code 与 checks 恰好给一个。"""
     if (template_code is None) == (checks is None):
         raise SortingRequestError("INVALID_INPUT", "template_code 与 checks 必须且只能提供一个")
     try:

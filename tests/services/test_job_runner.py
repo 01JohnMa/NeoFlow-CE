@@ -187,21 +187,22 @@ class TestExtractHandler:
 
 
 class TestPlatformInvocationBinding:
-    """Relay 模式下的 Invocation 绑定与 P0 能力守卫。"""
+    """Relay 模式下的 Invocation 绑定。"""
 
     @pytest.mark.asyncio
     @pytest.mark.skipif(
         importlib.util.find_spec("ai_center_runtime") is None,
         reason="开放档不安装公司模型 SDK，Invocation 绑定由 SDK 实现",
     )
-    async def test_binds_platform_invocation_during_handler(self):
+    @pytest.mark.parametrize("kind", ["extract", "classify", "split", "review"])
+    async def test_binds_platform_invocation_during_handler(self, kind):
         from services import platform_model_client
         from services.job_runner import JobRunner
 
         async def fake_handler(*, job, revision, configuration):
             return platform_model_client.current_invocation_id()
 
-        runner = JobRunner(handlers={"extract": fake_handler})
+        runner = JobRunner(handlers={kind: fake_handler})
         with patch(
             "services.platform_model_client.model_access_mode", return_value="relay"
         ), patch("services.job_runner.configuration_service") as mock_svc:
@@ -209,7 +210,7 @@ class TestPlatformInvocationBinding:
                 return_value={"id": REVISION_ID, "configuration_id": CONFIG_ID}
             )
             mock_svc.get_configuration = AsyncMock(
-                return_value={"id": CONFIG_ID, "type": "extract"}
+                return_value={"id": CONFIG_ID, "type": kind}
             )
             result = await runner.run(
                 _job(platform_invocation_id="invocation-platform-1")
@@ -218,13 +219,14 @@ class TestPlatformInvocationBinding:
         assert platform_model_client.current_invocation_id() is None
 
     @pytest.mark.asyncio
-    async def test_relay_mode_rejects_model_job_without_invocation(self):
+    @pytest.mark.parametrize("kind", ["extract", "classify", "split", "review"])
+    async def test_relay_mode_rejects_model_job_without_invocation(self, kind):
         from services.job_runner import JobRunner, JobRunnerError
 
         async def fake_handler(*, job, revision, configuration):  # pragma: no cover
             raise AssertionError("不应执行")
 
-        runner = JobRunner(handlers={"extract": fake_handler})
+        runner = JobRunner(handlers={kind: fake_handler})
         with patch(
             "services.platform_model_client.model_access_mode", return_value="relay"
         ), patch("services.job_runner.configuration_service") as mock_svc:
@@ -232,33 +234,10 @@ class TestPlatformInvocationBinding:
                 return_value={"id": REVISION_ID, "configuration_id": CONFIG_ID}
             )
             mock_svc.get_configuration = AsyncMock(
-                return_value={"id": CONFIG_ID, "type": "extract"}
+                return_value={"id": CONFIG_ID, "type": kind}
             )
             with pytest.raises(JobRunnerError, match="MODEL_INVOCATION_MISSING"):
                 await runner.run(_job())
-
-    @pytest.mark.asyncio
-    async def test_relay_mode_rejects_classify_and_split_p0(self):
-        from services.job_runner import JobRunner, JobRunnerError
-
-        async def fake_handler(*, job, revision, configuration):  # pragma: no cover
-            raise AssertionError("不应执行")
-
-        runner = JobRunner(handlers={"classify": fake_handler, "split": fake_handler, "review": fake_handler})
-        for kind in ("classify", "split", "review"):
-            with patch(
-                "services.platform_model_client.model_access_mode", return_value="relay"
-            ), patch("services.job_runner.configuration_service") as mock_svc:
-                mock_svc.get_revision = AsyncMock(
-                    return_value={"id": REVISION_ID, "configuration_id": CONFIG_ID}
-                )
-                mock_svc.get_configuration = AsyncMock(
-                    return_value={"id": CONFIG_ID, "type": kind}
-                )
-                with pytest.raises(JobRunnerError, match="MODEL_CAPABILITY_UNAVAILABLE"):
-                    await runner.run(
-                        _job(platform_invocation_id="invocation-platform-1")
-                    )
 
     @pytest.mark.asyncio
     async def test_direct_mode_allows_job_without_invocation(self):
@@ -708,6 +687,60 @@ class TestSortingModelCall:
         assert commit["error"] == "模型两次都没有给出合格的拆分结果"
         assert commit["engine"] == {
             "capability": "split", "usage": {"input_tokens": 11, "output_tokens": 4, "model_requests": 1}}
+
+    @pytest.mark.asyncio
+    @pytest.mark.skipif(
+        importlib.util.find_spec("ai_center_runtime") is None,
+        reason="开放档不安装公司模型 SDK，Relay 模式不可达",
+    )
+    @pytest.mark.parametrize("kind", ["classify", "split"])
+    async def test_behind_the_platform_the_real_engine_reaches_the_relay_with_its_invocation(self, kind):
+        """从任务分发到 HTTP 请求都是真的，只换掉网络：地址带调用编号，用量记到任务上。"""
+        import json
+
+        import httpx
+        from ai_center_runtime import AsyncPlatformModelClient
+
+        from services import document_sorting
+        from services.job_runner import JobRunner
+
+        answer = ({"category": 1, "confidence": "high", "reason": "标题写着发票", "pages": [1]} if kind == "classify"
+                  else {"pages": [{"page": 1, "first": True, "category": 1, "confidence": "high"}]})
+        requests = []
+
+        def relay(request):
+            requests.append(request)
+            return httpx.Response(200, json={
+                "choices": [{"message": {"content": json.dumps(answer, ensure_ascii=False)}, "finish_reason": "stop"}],
+                "usage": {"prompt_tokens": 11, "completion_tokens": 4}})
+
+        def client(config):
+            return AsyncPlatformModelClient(
+                template="http://relay.test/invocations/{invocation_id}/v1", credential="cred",
+                operations=frozenset({"chat.completions"}), transport=httpx.MockTransport(relay))
+
+        page = {"page_no": 1, "blocks": [{"id": "p1-b1", "type": "text", "text": "增值税发票", "reading_order": 1}]}
+        store = _capability_store(
+            bind_capability_parse_result=AsyncMock(return_value=dict(BOUND, parse_data={"pages": [page]})))
+        rules = {"categories": [{"name": "发票", "description": None}], "instructions": None,
+                 **({"max_pages": None} if kind == "classify" else {"allow_uncategorized": "include"})}
+        job = {**_spec_job(rules, kind), "platform_invocation_id": "inv-1"}
+        engine = getattr(document_sorting, f"{kind}_document")
+        dispatch = JobRunner()
+        with patch("services.platform_model_client.model_access_mode", return_value="relay"), \
+             patch("services.platform_model_client._client", client), \
+             patch("services.job_runner.handle_classify_job", dispatch.run), \
+             patch("services.job_runner.handle_split_job", dispatch.run):
+            seen = await _run_capability(store, kind=kind, run=engine, job=job)
+
+        assert seen.result, store.commit_capability_job.await_args
+        assert [str(request.url) for request in requests] == [
+            "http://relay.test/invocations/inv-1/v1/chat/completions"]
+        assert requests[0].headers["x-request-id"].startswith(f"job-1:{kind}")
+        body = json.loads(requests[0].content)
+        assert body["response_format"] == {"type": "json_object"} and body["max_tokens"] > 0
+        assert store.commit_capability_job.await_args.kwargs["engine"]["usage"] == {
+            "input_tokens": 11, "output_tokens": 4, "model_requests": 1}
 
 
 # ---- 审核：多份文档 ----

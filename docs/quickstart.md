@@ -97,17 +97,17 @@ docker compose --env-file .env -f supabase/docker-compose.yml -f docker-compose.
 ### 6.2 引导内置的抽取配置
 
 ```bash
+python3 -m venv .venv
+.venv/bin/pip install httpx jsonschema
 export SUPABASE_SERVICE_ROLE_KEY=$(grep '^SERVICE_ROLE_KEY=' .env | cut -d= -f2-)
-python3 scripts/bootstrap_community.py --rest-url http://127.0.0.1:8099/supabase/rest/v1
+.venv/bin/python scripts/bootstrap_community.py --rest-url http://127.0.0.1:8099/supabase/rest/v1
 ```
 
-这一步会创建并发布一份内置的示例配置「发票基本信息（示例）」（`configurations/seeds/invoice-basic-info.json`），让你一登录就有现成的配置可用。脚本只用标准库，只服务全新安装，重复运行不会改动任何东西。
+这一步会创建并发布一份内置的示例配置「发票基本信息（示例）」（`configurations/seeds/invoice-basic-info.json`），让你一登录就有现成的配置可用。脚本只服务全新安装，重复运行不会改动任何东西。`httpx` 是 6.3 的脚本要用的，在这里一起装好。
 
 ### 6.3 创建第一个账号
 
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install httpx
 .venv/bin/python scripts/create_user.py --email admin@example.com --tenant-code default --role super_admin \
   --rest-url http://127.0.0.1:8099/supabase/rest/v1 \
   --auth-url http://127.0.0.1:8099/supabase/auth/v1
