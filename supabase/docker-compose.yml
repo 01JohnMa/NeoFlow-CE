@@ -1,0 +1,124 @@
+
+version: "3.8"
+
+services:
+  db:
+    image: supabase/postgres:15.1.0.117
+    container_name: supabase-db
+    healthcheck:
+      test: pg_isready -U postgres -h localhost
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    # 社区默认不把数据库发布到宿主。容器网络内仍是 db:5432。
+    environment:
+      POSTGRES_HOST: /var/run/postgresql
+      PGPORT: 5432
+      POSTGRES_PORT: 5432
+      PGPASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      PGDATABASE: postgres
+      POSTGRES_DB: postgres
+    volumes:
+      - ./volumes/db/data:/var/lib/postgresql/data
+      # 首次初始化只执行引导脚本（基础结构 + 角色密码）；
+      # 增量迁移由 migrations 服务在 auth 就绪后应用。
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+      - ./migrations:/migrations:ro
+    restart: unless-stopped
+    networks:
+      - supabase-network
+
+  migrations:
+    image: postgres:15-alpine
+    container_name: supabase-migrations
+    depends_on:
+      db:
+        condition: service_healthy
+      auth:
+        condition: service_started
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: postgres
+      DB_USER: postgres
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      MIGRATIONS_DIR: /migrations
+      AUTH_WAIT_SECONDS: 300
+    volumes:
+      - ./migrations:/migrations
+    entrypoint: ["sh", "/migrations/run_migrations.sh"]
+    restart: "no"
+    networks:
+      - supabase-network
+
+  auth:
+    image: supabase/gotrue:v2.143.0
+    container_name: supabase-auth
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9999/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: ${API_EXTERNAL_URL:-http://localhost:8000}
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@db:5432/postgres
+      GOTRUE_SITE_URL: ${SITE_URL:-http://localhost:3000}
+      GOTRUE_URI_ALLOW_LIST: ${ADDITIONAL_REDIRECT_URLS}
+      GOTRUE_DISABLE_SIGNUP: ${DISABLE_SIGNUP:-true}
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_EXP: ${JWT_EXPIRY:-3600}
+      GOTRUE_JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: ${ENABLE_EMAIL_SIGNUP:-true}
+      GOTRUE_MAILER_AUTOCONFIRM: ${ENABLE_EMAIL_AUTOCONFIRM:-true}
+      # 发邮件（邀请、找回密码）。SMTP_HOST 留空时不发信；端口必须有默认值，空串会让 GoTrue 起不来。
+      GOTRUE_SMTP_HOST: ${SMTP_HOST:-}
+      GOTRUE_SMTP_PORT: ${SMTP_PORT:-587}
+      GOTRUE_SMTP_USER: ${SMTP_USER:-}
+      GOTRUE_SMTP_PASS: ${SMTP_PASS:-}
+      GOTRUE_SMTP_ADMIN_EMAIL: ${SMTP_ADMIN_EMAIL:-}
+      GOTRUE_SMTP_SENDER_NAME: ${SMTP_SENDER_NAME:-NeoFlow}
+      # 邮件里的链接指向入口转发给 GoTrue 的路径；默认的 /verify 会落到前端页面上。
+      GOTRUE_MAILER_URLPATHS_INVITE: ${MAILER_VERIFY_PATH:-/supabase/auth/v1/verify}
+      GOTRUE_MAILER_URLPATHS_CONFIRMATION: ${MAILER_VERIFY_PATH:-/supabase/auth/v1/verify}
+      GOTRUE_MAILER_URLPATHS_RECOVERY: ${MAILER_VERIFY_PATH:-/supabase/auth/v1/verify}
+      GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: ${MAILER_VERIFY_PATH:-/supabase/auth/v1/verify}
+      GOTRUE_MAILER_SUBJECTS_INVITE: 邀请你使用 NeoFlow
+      GOTRUE_MAILER_SUBJECTS_CONFIRMATION: 请确认你的邮箱
+      GOTRUE_MAILER_SUBJECTS_RECOVERY: 重设你的 NeoFlow 密码
+      GOTRUE_MAILER_SUBJECTS_EMAIL_CHANGE: 请确认更换邮箱
+      GOTRUE_MAILER_SUBJECTS_MAGIC_LINK: 你的 NeoFlow 登录链接
+    # 社区默认不把 GoTrue 发布到宿主。经 ingress /supabase/auth/v1/ 访问。
+    restart: unless-stopped
+    networks:
+      - supabase-network
+
+  rest:
+    image: postgrest/postgrest:v11.2.2
+    container_name: supabase-rest
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@db:5432/postgres
+      PGRST_DB_SCHEMAS: public,storage,graphql_public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      PGRST_DB_USE_LEGACY_GUCS: "true"
+    # 社区默认不把 PostgREST 发布到宿主。经 ingress /supabase/rest/v1/ 访问。
+    restart: unless-stopped
+    networks:
+      - supabase-network
+
+networks:
+  supabase-network:
+    driver: bridge
