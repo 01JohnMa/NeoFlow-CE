@@ -97,6 +97,10 @@ services:
       GOTRUE_MAILER_SUBJECTS_RECOVERY: 重设你的 NeoFlow 密码
       GOTRUE_MAILER_SUBJECTS_EMAIL_CHANGE: 请确认更换邮箱
       GOTRUE_MAILER_SUBJECTS_MAGIC_LINK: 你的 NeoFlow 登录链接
+      # 验证码、邀请和重设密码链接共用一个有效期。GoTrue 默认 24 小时，6 位码留这么久太长；Supabase 建议不超过 1 小时。
+      GOTRUE_MAILER_OTP_EXP: ${MAILER_OTP_EXP:-3600}
+      # 不设这个，GoTrue 完全不按来源限次数，6 位码可以一直试。来源地址由入口 nginx 还原后写进 X-Real-IP。
+      GOTRUE_RATE_LIMIT_HEADER: X-Real-IP
     # 社区默认不把 GoTrue 发布到宿主。经 ingress /supabase/auth/v1/ 访问。
     restart: unless-stopped
     networks:

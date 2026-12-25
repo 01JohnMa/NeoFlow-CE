@@ -86,7 +86,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title=settings.APP_NAME,
     description="NeoFlow 智能文档处理平台",
-    version="0.3.1",
+    version="0.3.2",
     docs_url="/docs",
     redoc_url="/redoc",
     openapi_url="/openapi.json",
@@ -307,7 +307,7 @@ async def general_exception_handler(request, exc):
 async def root():
     return {
         "app": settings.APP_NAME,
-        "version": "0.3.1",
+        "version": "0.3.2",
         "status": "running",
         "docs": "/docs",
         "health": "/api/health",

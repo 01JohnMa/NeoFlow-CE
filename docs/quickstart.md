@@ -256,6 +256,9 @@ server {
     ssl_certificate_key /etc/ssl/neoflow/privkey.pem;
     location / {
         proxy_pass http://127.0.0.1:8099;
+        proxy_set_header Host $host;
+        # 登录和验证码按来源限次数，不传访客地址就会把所有人算成一个
+        proxy_set_header X-Forwarded-For $remote_addr;
     }
 }
 ```

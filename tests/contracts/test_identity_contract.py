@@ -295,6 +295,20 @@ def test_emailed_links_cannot_be_redirected_by_client_headers_and_reach_gotrue()
     assert "GOTRUE_SMTP_PORT: ${SMTP_PORT:-587}" in compose
 
 
+def test_mailed_codes_expire_soon_and_guesses_are_limited_per_source():
+    """邮件里的 6 位码能重设密码：没有按来源的次数限制就能一直试出来。"""
+    conf = _read("deploy/nginx/nginx.conf")
+    auth = re.search(r"location /supabase/auth/v1/ \{(.*?)\n    \}", conf, re.DOTALL).group(1)
+    assert re.search(r"proxy_set_header\s+X-Real-IP\s+\$remote_addr\s*;", auth)
+    assert "real_ip_header X-Forwarded-For;" in conf and "real_ip_recursive" not in conf
+    # 导出后的社区版没有 editions/，它那份已经放在 supabase/ 下。
+    overlay = "editions/community/overlay/supabase/docker-compose.yml"
+    for path in ("supabase/docker-compose.yml", *([overlay] if (REPO_ROOT / overlay).exists() else [])):
+        compose = _read(path)
+        assert "GOTRUE_RATE_LIMIT_HEADER: X-Real-IP" in compose
+        assert "GOTRUE_MAILER_OTP_EXP: ${MAILER_OTP_EXP:-3600}" in compose
+
+
 def _platform_guard_app() -> TestClient:
     """挂 require_platform_or_user_scope 的最小应用（平台/用户双通道）。"""
     app = FastAPI()
